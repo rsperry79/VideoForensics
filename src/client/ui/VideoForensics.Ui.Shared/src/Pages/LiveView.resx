@@ -128,4 +128,16 @@
   <data name="ConnectionRestored" xml:space="preserve">
     <value>Live view connection restored. Live streams were not restarted; press Start on a camera to view it again.</value>
   </data>
+  <data name="ViewModeLabel" xml:space="preserve">
+    <value>View mode</value>
+  </data>
+  <data name="TabTimeline" xml:space="preserve">
+    <value>Timeline</value>
+  </data>
+  <data name="TabEvents" xml:space="preserve">
+    <value>Events</value>
+  </data>
+  <data name="TabLive" xml:space="preserve">
+    <value>Live</value>
+  </data>
 </root>

@@ -24,6 +24,7 @@
 @inject IMediaItemRepository MediaItems
 @inject IMediaContentUrlProvider ContentUrls
 @inject IEvidenceChangedSource EvidenceChangedSource
+@inject DeviceOwnershipService OwnershipService
 @inject NavigationManager NavigationManager
 @* The camera choice lives in the shared review state, so Live View shows the cameras chosen on the Review page and the reverse. *@
 @inject ReviewPageState CameraState
@@ -51,9 +52,18 @@ else
 {
     <PageRightPanelContent>
         <div class="right-panel-section">
+            <div class="btn-group btn-group-sm w-100" role="tablist" aria-label="@L["ViewModeLabel"]" data-testid="live-view-tabs">
+                <button type="button" class="btn btn-outline-secondary" data-testid="live-view-tab-timeline" @onclick="() => OpenReviewTab(ReviewTab.Timeline)">@L["TabTimeline"]</button>
+                <button type="button" class="btn btn-outline-secondary" data-testid="live-view-tab-events" @onclick="() => OpenReviewTab(ReviewTab.Events)">@L["TabEvents"]</button>
+                <button type="button" class="btn btn-primary" role="tab" aria-selected="true" data-testid="live-view-tab-live">@L["TabLive"]</button>
+            </div>
+        </div>
+
+        <div class="right-panel-section">
             <small>@L["Title"]</small>
             <div class="d-flex flex-column gap-2">
-                <ReviewCameraSelector State="CameraState" Devices="_cameraIds" DeviceNames="_deviceNames" Mode="DevicePickerMode.Cameras" />
+                <ReviewFilterPanel State="CameraState" AllDeviceIds="_cameraIds" Ownership="_ownership" Devices="VisibleCameraIds" DeviceNames="_deviceNames" />
+                <ReviewCameraSelector State="CameraState" Devices="VisibleCameraIds" DeviceNames="_deviceNames" Mode="DevicePickerMode.Cameras" />
 
                 @if (!string.IsNullOrEmpty(_connectionStatus))
                 {
@@ -200,10 +210,28 @@ else
             ? sample
             : null;
 
-    private IReadOnlyList<Guid> ShownCameras =>
-        CameraState.CameraIds.Count > 0
-            ? CameraState.CameraIds
-            : _cameraIds.Take(CameraSync.MaxTiles).ToList();
+    // The cameras that pass the Filter cameras panel (provider, account, location). The tiles and the picker use these.
+    private IReadOnlyList<Guid> VisibleCameraIds =>
+        ReviewDeviceFilter.VisibleDeviceIds(_cameraIds, _ownership?.Ownership, CameraState.ProviderFilter, CameraState.AccountFilter, CameraState.LocationFilter);
+
+    private IReadOnlyList<Guid> ShownCameras
+    {
+        get
+        {
+            IReadOnlyList<Guid> visible = VisibleCameraIds;
+            return CameraState.CameraIds.Count > 0
+                ? CameraState.CameraIds.Where(visible.Contains).ToList()
+                : visible.Take(CameraSync.MaxTiles).ToList();
+        }
+    }
+
+    private DeviceOwnershipSnapshot? _ownership;
+
+    private void OpenReviewTab(ReviewTab tab)
+    {
+        CameraState.SetTab(tab);
+        NavigationManager.NavigateTo("/media");
+    }
 
     // The video menu for one camera: opened by right-click, closed by a click outside it or by choosing an item.
     private Guid? _menuDeviceId;
@@ -373,6 +401,22 @@ else
     private string NameOf(Guid id) => _deviceNames.TryGetValue(id, out string? name) ? name : id.ToString("D");
     private static string PlayerIdFor(Guid deviceId) => "liveViewPlayer-" + deviceId.ToString("D");
 
+    /// <summary>Loads the ownership the Provider and Account filters use. A failed load is logged and returns null, so every camera stays visible.</summary>
+    private async Task<DeviceOwnershipSnapshot?> LoadOwnershipAsync(IReadOnlyList<DeviceDto> devices)
+    {
+        DeviceOwnershipSnapshot snapshot = await OwnershipService.LoadAsync(devices, System.Threading.CancellationToken.None);
+        if (snapshot.LoadError is not null)
+        {
+            Logger.LogWarning(
+                "Could not load live view device ownership, showing every camera: {ExceptionType}: {Message}",
+                snapshot.LoadError.GetType().FullName,
+                snapshot.LoadError.Message);
+            return null;
+        }
+
+        return snapshot;
+    }
+
     protected override async Task OnInitializedAsync()
     {
         _isLoading = true;
@@ -383,6 +427,7 @@ else
             var devices = await DeviceRepository.ListAsync(System.Threading.CancellationToken.None);
             var cameras = devices.Where(device => DeviceKinds.IsCamera(device.Type)).ToList();
             _cameraIds = cameras.Select(device => device.Id).ToList();
+            _ownership = await LoadOwnershipAsync(devices);
             _deviceNames = cameras.ToDictionary(device => device.Id, device => device.Name ?? $"Device {device.ProviderDeviceId}");
             _offlineIds = cameras.Where(device => device.IsOnline == false).Select(device => device.Id).ToHashSet();
 

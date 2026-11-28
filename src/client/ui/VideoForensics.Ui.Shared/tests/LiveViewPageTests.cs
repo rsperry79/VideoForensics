@@ -123,6 +123,42 @@ public class LiveViewPageTests : BunitContext
     // Each live tile renders its player under its own element id, so a stream's element is found by device.
     private static string PlayerIdFor(Guid deviceId) => "liveViewPlayer-" + deviceId.ToString("D");
 
+    // The right panel is pushed into a slot by the page, so the switch and filter panel are rendered from that slot.
+    private Microsoft.AspNetCore.Components.RenderFragment RightPanelContent()
+    {
+        VideoForensics.Client.Ui.Shared.Services.RightPanelContentService slot = Services.GetRequiredService<VideoForensics.Client.Ui.Shared.Services.RightPanelContentService>();
+        return slot.Content!;
+    }
+
+    [Fact]
+    public void LiveView_TimelineSwitch_ReturnsToMediaOnTheTimelineTab()
+    {
+        // Arrange
+        AddCamera();
+        IRenderedComponent<VideoForensics.Client.Ui.Shared.Pages.LiveView> cut = Render<VideoForensics.Client.Ui.Shared.Pages.LiveView>();
+
+        // Act
+        Render(RightPanelContent()).Find("[data-testid='live-view-tab-timeline']").Click();
+
+        // Assert: the switch moves to the media page on the Timeline tab
+        var shared = Services.GetRequiredService<VideoForensics.Client.Ui.Shared.Services.Review.ReviewPageState>();
+        Assert.Equal(VideoForensics.Client.Ui.Shared.Services.Review.ReviewTab.Timeline, shared.ActiveTab);
+        Assert.EndsWith("/media", Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().Uri);
+    }
+
+    [Fact]
+    public void LiveView_FilterCamerasPanel_IsShownOnTheLivePage()
+    {
+        // Arrange
+        AddCamera();
+
+        // Act
+        IRenderedComponent<VideoForensics.Client.Ui.Shared.Pages.LiveView> cut = Render<VideoForensics.Client.Ui.Shared.Pages.LiveView>();
+
+        // Assert
+        cut.WaitForAssertion(() => Assert.Single(Render(RightPanelContent()).FindAll("[data-testid='review-filter-panel']")));
+    }
+
     // Right-clicks a camera's video, which opens the video menu in place of the browser's.
     private static Task RightClickTileAsync(IRenderedComponent<LiveView> cut, Guid deviceId)
     {
