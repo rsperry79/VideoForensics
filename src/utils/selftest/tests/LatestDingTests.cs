@@ -58,6 +58,37 @@ namespace VideoForensics.Utils.SelfTest.Tests
             Assert.Null(LatestDing.Find(_db, 999));
         }
 
+        [Fact]
+        public void FindProviderAccountId_MatchesProfileEmailCaseInsensitively()
+        {
+            string dir = Path.Combine(Path.GetTempPath(), "vf-account-resolver-" + Guid.NewGuid().ToString("N"));
+            _ = Directory.CreateDirectory(dir);
+            string db = Path.Combine(dir, "accounts.db");
+            try
+            {
+                using (var connection = new SqliteConnection($"Data Source={db}"))
+                {
+                    connection.Open();
+                    using SqliteCommand create = connection.CreateCommand();
+                    create.CommandText = "CREATE TABLE RingAccounts (Id TEXT PRIMARY KEY, ProviderAccountId TEXT); " +
+                                         "CREATE TABLE RingAccountProfiles (Id TEXT PRIMARY KEY, RingAccountId TEXT, Email TEXT); " +
+                                         "INSERT INTO RingAccounts VALUES ('R1', '08BCAE10-7C18-488C-8DE1-D88659449C75'); " +
+                                         "INSERT INTO RingAccountProfiles VALUES ('P1', '08BCAE10-7C18-488C-8DE1-D88659449C75', 'mary.fortunato@comcast.net');";
+                    _ = create.ExecuteNonQuery();
+                }
+
+                Assert.Equal(
+                    Guid.Parse("08BCAE10-7C18-488C-8DE1-D88659449C75"),
+                    RingAccountResolver.FindProviderAccountId(db, "MARY.Fortunato@comcast.net"));
+                Assert.Null(RingAccountResolver.FindProviderAccountId(db, "nobody@example.com"));
+            }
+            finally
+            {
+                SqliteConnection.ClearAllPools();
+                Directory.Delete(dir, recursive: true);
+            }
+        }
+
         public void Dispose()
         {
             SqliteConnection.ClearAllPools();

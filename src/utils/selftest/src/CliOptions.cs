@@ -44,6 +44,8 @@ namespace VideoForensics.Utils.SelfTest
         public bool Quiet;
         public bool VerifyDb;
         public string? DbPath;
+        /// <summary>Profile email of the Ring account to run against. Null uses the first active Ring account.</summary>
+        public string? AccountEmail;
         public string? CheckDir;
         public bool ListUnknown;
         public bool StripRawPayload;
@@ -344,6 +346,7 @@ namespace VideoForensics.Utils.SelfTest
             AddValue(root, model, "--check-dir", (o, v) => { o.CheckDir = v; return null; });
             AddValue(root, model, "--dump-file", (o, v) => { o.DumpFile = v; return null; });
             AddValue(root, model, "--db-path", (o, v) => { o.DbPath = v; return null; });
+            AddValue(root, model, "--account", (o, v) => { o.AccountEmail = v; return null; });
 
             AddUrl(root, model, "--clients-api-base-url", (o, u) => o.ClientsApiBaseUrl = u);
             AddUrl(root, model, "--app-api-base-url", (o, u) => o.AppApiBaseUrl = u);
@@ -514,6 +517,8 @@ namespace VideoForensics.Utils.SelfTest
                                      check. Uses --db-path (or the default database). Writes
                                      db-completeness.json into --output-dir if given, else into
                                      <path>. Exit code 0 unless the directory or database is missing.
+          --account <email>         Run against the Ring account whose profile email matches (case-insensitive),
+                                     instead of the first active Ring account.
           --db-path <path>          SQLite database file to use. Default:
                                      %ProgramData%\VideoForensics\Database\videoforensics.db (same file the
                                      main VideoForensics app uses). Applies to credential storage and

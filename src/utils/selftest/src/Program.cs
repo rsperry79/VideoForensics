@@ -205,6 +205,20 @@ namespace VideoForensics.Utils.SelfTest
             Guid? activeAccountId = (await accountRepository.ListActiveAsync(CancellationToken.None))
                 .FirstOrDefault(a => string.Equals(a.ProviderName, "Ring", StringComparison.OrdinalIgnoreCase))?.Id;
 
+            // --account overrides the default (first active Ring account) with the account whose profile email matches.
+            if (!string.IsNullOrWhiteSpace(options.AccountEmail))
+            {
+                string accountDbPath = options.DbPath ?? CliOptions.DefaultDatabasePath();
+                Guid? requestedAccountId = RingAccountResolver.FindProviderAccountId(accountDbPath, options.AccountEmail);
+                if (requestedAccountId is null)
+                {
+                    Console.Error.WriteLine($"Error: no Ring account with profile email '{options.AccountEmail}' in the database");
+                    return 2;
+                }
+
+                activeAccountId = requestedAccountId;
+            }
+
             Session session;
             try
             {
