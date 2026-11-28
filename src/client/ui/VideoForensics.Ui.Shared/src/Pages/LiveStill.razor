@@ -1,17 +1,36 @@
 @page "/live-still/{StillId:guid}"
 @using Microsoft.Extensions.Localization
+@using VideoForensics.Client.Common.Contracts
 @inject IStringLocalizer<LiveStill> L
+@inject IMediaContentUrlProvider ContentUrls
 
 <PageTitle>@L["Title"]</PageTitle>
 
 <div class="live-still-page" data-testid="live-still-page">
     <h2 class="live-still-title">@L["Title"]</h2>
     <p class="live-still-note text-muted small">@L["Note"]</p>
-    <img class="live-still-image" data-testid="live-still-image" src="/api/v1/media/@StillId/still" alt="@L["Alt"]" />
+    @if (_src is not null)
+    {
+        <img class="live-still-image" data-testid="live-still-image" src="@_src" alt="@L["Alt"]" />
+    }
+    else
+    {
+        <div class="alert alert-warning" data-testid="live-still-missing">@L["NotFound"]</div>
+    }
 </div>
 
 @code {
     /// <summary>The stored still's media item id, from the link.</summary>
     [Parameter]
     public Guid StillId { get; set; }
+
+    // The browser cannot send the bearer token with an image request, so the still is shown through a short-lived ticket URL,
+    // the same way the review pages show media. The ticket expires after 10 minutes; reopen the link to get a new one.
+    private string? _src;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IReadOnlyDictionary<Guid, string> urls = await ContentUrls.GetContentUrlsAsync([StillId], CancellationToken.None);
+        _src = urls.TryGetValue(StillId, out string? url) ? url : null;
+    }
 }
