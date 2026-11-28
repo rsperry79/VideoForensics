@@ -1184,15 +1184,19 @@ namespace VideoForensics.Providers.Ring.Services
                     var pageNotes = new List<string>();
                     await eventWriter.ReplaceLocationHistoryPageAsync(RingEventHistoryMapper.MapLocationHistoryPage(location.Id, response.PaginationKey, response.CekTransferRecipientResponse, pageNotes), ct);
                     LogEventNotes(pageNotes);
-                    await eventWriter.RunInBatchAsync(async () =>
+                    // Each chunk is its own transaction, so no single commit holds the write gate for a whole page.
+                    foreach (Entities.LocationHistoryItem[] chunk in (response.Items ?? []).Chunk(EventWriteChunkSize))
                     {
-                        foreach (Entities.LocationHistoryItem item in response.Items ?? [])
+                        await eventWriter.RunInBatchAsync(async () =>
                         {
-                            MappedRingEvent<Data.Common.Entities.RingLocationHistoryEvent> mapped = RingEventHistoryMapper.MapLocationHistoryItem(item, location.Id);
-                            LogEventNotes(mapped.Unstored);
-                            await eventWriter.ReplaceLocationHistoryEventAsync(mapped.Event, mapped.Details, ct);
-                        }
-                    }, ct);
+                            foreach (Entities.LocationHistoryItem item in chunk)
+                            {
+                                MappedRingEvent<Data.Common.Entities.RingLocationHistoryEvent> mapped = RingEventHistoryMapper.MapLocationHistoryItem(item, location.Id);
+                                LogEventNotes(mapped.Unstored);
+                                await eventWriter.ReplaceLocationHistoryEventAsync(mapped.Event, mapped.Details, ct);
+                            }
+                        }, ct);
+                    }
                 }, ct);
 
                 await SyncFeedAsync("app location history", async () =>
@@ -1217,6 +1221,8 @@ namespace VideoForensics.Providers.Ring.Services
         }
 
         /// <summary>Items requested per doorbot history page; a page shorter than this is the last one.</summary>
+        /// <summary>Events written per transaction. A page is split so each commit stays short and the write gate is freed between chunks.</summary>
+        private const int EventWriteChunkSize = 25;
         private const int DoorbotHistoryPageSize = 100;
 
         /// <summary>Upper bound on history pages fetched per doorbot in one sync, so one busy doorbell cannot hold a sync.</summary>
@@ -1249,20 +1255,24 @@ namespace VideoForensics.Providers.Ring.Services
 
                 // With a sync range, events older than its start are skipped. Once a page reaches past the start, older pages are out of range too.
                 bool reachedStart = startUtc.HasValue && page.Any(e => e.CreatedAtDateTime is { } created && ToUtc(created) < startUtc.Value);
-                await eventWriter.RunInBatchAsync(async () =>
+                // Each chunk is its own transaction, so no single commit holds the write gate for a whole page.
+                foreach (Entities.DoorbotHistoryEvent[] chunk in page.Chunk(EventWriteChunkSize))
                 {
-                    foreach (Entities.DoorbotHistoryEvent evt in page)
+                    await eventWriter.RunInBatchAsync(async () =>
                     {
-                        if (startUtc.HasValue && (evt.CreatedAtDateTime is not { } created || ToUtc(created) < startUtc.Value))
+                        foreach (Entities.DoorbotHistoryEvent evt in chunk)
                         {
-                            continue;
-                        }
+                            if (startUtc.HasValue && (evt.CreatedAtDateTime is not { } created || ToUtc(created) < startUtc.Value))
+                            {
+                                continue;
+                            }
 
-                        MappedRingEvent<Data.Common.Entities.RingDoorbotHistoryEvent> mapped = RingEventHistoryMapper.MapDoorbotHistoryEvent(evt);
-                        LogEventNotes(mapped.Unstored);
-                        await eventWriter.ReplaceDoorbotHistoryEventAsync(mapped.Event, mapped.Details, ct);
-                    }
-                }, ct);
+                            MappedRingEvent<Data.Common.Entities.RingDoorbotHistoryEvent> mapped = RingEventHistoryMapper.MapDoorbotHistoryEvent(evt);
+                            LogEventNotes(mapped.Unstored);
+                            await eventWriter.ReplaceDoorbotHistoryEventAsync(mapped.Event, mapped.Details, ct);
+                        }
+                    }, ct);
+                }
 
                 if (reachedStart || page.Count < DoorbotHistoryPageSize || !oldestId.HasValue)
                 {
