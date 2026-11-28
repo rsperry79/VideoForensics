@@ -11,6 +11,42 @@ namespace VideoForensics.Providers.Ring.Tests.Services
     /// <summary>Typed parsing of the settings keys that become the endpoint group rows: the RingDevice group tables, the misc table, and the snooze and threshold child rows.</summary>
     public class RingSettingGroupRowsParserTests
     {
+        [Fact]
+        public void RingDeviceSettingGroupRowsParser_VideoSettingsUnmappedKeys_MapToTheirColumns()
+        {
+            RingSettingsGroups groups = RingDeviceSettingsParser.Parse(true, Fields("""
+                {"video_settings": {"ae_mask": "", "aibe_streaming": false, "brightness_powered": 16,
+                   "clip_length_24x7_max": 120, "clip_length_24x7_min": 20, "clip_length_max_powered": 125,
+                   "congestion_control": "gcc", "dstr_optimiser": false, "early_stream_start_enabled": false,
+                   "enable_high_fps": false, "flick_elim_mode": 0, "hevc_enabled": true, "ir_led_brightness": 40,
+                   "ltrf_enabled": false, "max_resolution_mode": 1, "preroll_enabled": true, "qos_policies": 0,
+                   "rtp_payload_format": 0, "tsvc_enabled": false, "video_quality_mode": 0, "video_rotation_angle": 0}}
+                """), null);
+
+            RingDeviceVideoSettings video = Assert.IsType<RingDeviceSettingGroupRows>(groups.Groups).Video!;
+            Assert.Equal(string.Empty, video.AeMask);
+            Assert.False(video.AibeStreaming);
+            Assert.Equal(16, video.BrightnessPowered);
+            Assert.Equal(120, video.ClipLength24x7Max);
+            Assert.Equal(20, video.ClipLength24x7Min);
+            Assert.Equal(125, video.ClipLengthMaxPowered);
+            Assert.Equal("gcc", video.CongestionControl);
+            Assert.False(video.DstrOptimiser);
+            Assert.False(video.EarlyStreamStartEnabled);
+            Assert.False(video.EnableHighFps);
+            Assert.Equal(0, video.FlickElimMode);
+            Assert.True(video.HevcEnabled);
+            Assert.Equal(40, video.IrLedBrightness);
+            Assert.False(video.LtrfEnabled);
+            Assert.Equal(1, video.MaxResolutionMode);
+            Assert.True(video.PrerollEnabled);
+            Assert.Equal(0, video.QosPolicies);
+            Assert.Equal(0, video.RtpPayloadFormat);
+            Assert.False(video.TsvcEnabled);
+            Assert.Equal(0, video.VideoQualityMode);
+            Assert.Equal(0, video.VideoRotationAngle);
+        }
+
         private static Dictionary<string, JsonElement> Fields(string json)
         {
             return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!;

@@ -130,6 +130,69 @@ namespace VideoForensics.Data.Common.Entities
         public int? Saturation { get; set; }
 
         /// <summary>UTC time this row was written by a sync (not a provider value).</summary>
+        /// <summary>video_settings.ae_mask. Observed as an empty string.</summary>
+        public string? AeMask { get; set; }
+
+        /// <summary>video_settings.aibe_streaming.</summary>
+        public bool? AibeStreaming { get; set; }
+
+        /// <summary>video_settings.brightness_powered.</summary>
+        public int? BrightnessPowered { get; set; }
+
+        /// <summary>video_settings.clip_length_24x7_max.</summary>
+        public int? ClipLength24x7Max { get; set; }
+
+        /// <summary>video_settings.clip_length_24x7_min.</summary>
+        public int? ClipLength24x7Min { get; set; }
+
+        /// <summary>video_settings.clip_length_max_powered.</summary>
+        public int? ClipLengthMaxPowered { get; set; }
+
+        /// <summary>video_settings.congestion_control. Stored as Ring sends it (for example "gcc" or "twcc").</summary>
+        public string? CongestionControl { get; set; }
+
+        /// <summary>video_settings.dstr_optimiser.</summary>
+        public bool? DstrOptimiser { get; set; }
+
+        /// <summary>video_settings.early_stream_start_enabled.</summary>
+        public bool? EarlyStreamStartEnabled { get; set; }
+
+        /// <summary>video_settings.enable_high_fps.</summary>
+        public bool? EnableHighFps { get; set; }
+
+        /// <summary>video_settings.flick_elim_mode.</summary>
+        public int? FlickElimMode { get; set; }
+
+        /// <summary>video_settings.hevc_enabled.</summary>
+        public bool? HevcEnabled { get; set; }
+
+        /// <summary>video_settings.ir_led_brightness.</summary>
+        public int? IrLedBrightness { get; set; }
+
+        /// <summary>video_settings.ltrf_enabled.</summary>
+        public bool? LtrfEnabled { get; set; }
+
+        /// <summary>video_settings.max_resolution_mode.</summary>
+        public int? MaxResolutionMode { get; set; }
+
+        /// <summary>video_settings.preroll_enabled.</summary>
+        public bool? PrerollEnabled { get; set; }
+
+        /// <summary>video_settings.qos_policies.</summary>
+        public int? QosPolicies { get; set; }
+
+        /// <summary>video_settings.rtp_payload_format.</summary>
+        public int? RtpPayloadFormat { get; set; }
+
+        /// <summary>video_settings.tsvc_enabled.</summary>
+        public bool? TsvcEnabled { get; set; }
+
+        /// <summary>video_settings.video_quality_mode.</summary>
+        public int? VideoQualityMode { get; set; }
+
+        /// <summary>video_settings.video_rotation_angle.</summary>
+        public int? VideoRotationAngle { get; set; }
+
         public DateTime UpdatedAtUtc { get; set; }
     }
 }

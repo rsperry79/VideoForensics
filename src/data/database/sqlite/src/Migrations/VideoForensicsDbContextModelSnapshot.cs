@@ -6019,7 +6019,13 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<int?>("AeLevel")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AeMask")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("AeMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("AibeStreaming")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("AspectRatio")
@@ -6031,11 +6037,26 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<int?>("Brightness")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("BrightnessPowered")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ClipLength24x7Max")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ClipLength24x7Min")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("ClipLengthMax")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ClipLengthMaxPowered")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("ClipLengthMin")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("CongestionControl")
+                        .HasColumnType("TEXT");
 
                     b.Property<int?>("Contrast")
                         .HasColumnType("INTEGER");
@@ -6043,13 +6064,28 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("DstrOptimiser")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("DynamicResolutionEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EarlyStreamStartEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EnableHighFps")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("ExposureControl")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("FlickElimMode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("HdrEnable")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("HevcEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("IgnoreZonesZone1Name")
@@ -6124,7 +6160,22 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<int?>("IgnoreZonesZone4Vertex2Y")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("IrLedBrightness")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("LtrfEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxResolutionMode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("NightColorEnable")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PrerollEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("QosPolicies")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("RetinalTuningEnabled")
@@ -6133,11 +6184,23 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("RetinalTuningUserSpecifiedEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("RtpPayloadFormat")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("Saturation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("TsvcEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("VideoQualityMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("VideoRotationAngle")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
