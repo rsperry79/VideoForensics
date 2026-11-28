@@ -129,8 +129,9 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? WifiIsRingNetwork { get; set; }
 
-        [JsonPropertyName("ptz_connected")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        // Ring's ptz_connected shape changed; the value is not read until it is mapped. Null means unknown.
+
+        [JsonIgnore]
         public bool? PtzConnected { get; set; }
 
         [JsonPropertyName("supported_rpc_commands")]
