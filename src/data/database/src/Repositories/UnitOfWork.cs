@@ -34,7 +34,7 @@ namespace VideoForensics.Data.Database.Repositories
         /// How long a write waits for the gate before it fails. Set below SQLite's Default Timeout (5 seconds), so a queued
         /// write fails with a queue error rather than a lock error.
         /// </summary>
-        private static readonly TimeSpan DefaultQueueTimeout = TimeSpan.FromSeconds(3);
+        private static readonly TimeSpan DefaultQueueTimeout = TimeSpan.FromMilliseconds(4500);
 
         /// <summary>Initializes a new instance of the UnitOfWork.</summary>
         public UnitOfWork(
