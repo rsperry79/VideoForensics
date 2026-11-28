@@ -13,7 +13,7 @@ If the service is not installed, the build is copied to -DebugDirectory (appsett
 configuration exists) and started as a plain process, and the debugger attaches to that process. A previous process
 started from -DebugDirectory is stopped first. -Publish applies only in this case.
 
-The attach needs an elevated debugger when the service runs as LocalSystem. The script does not elevate itself and asks no
+The attach needs an elevated debugger when the service runs as LocalSystem. The script elevates itself with a UAC prompt when it is not elevated, and asks no
 questions: run it from the elevated Visual Studio (the F5 profile) or through the Script Helper (`elev run`, listed in
 .elevated.json). Not elevated, it stops before staging anything.
 Use -WhatIf to see what would happen without staging, copying, starting, or attaching.
@@ -71,6 +71,25 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Runs this script again elevated when it is not, the way sudo would. Windows shows the UAC prompt, which is the user's
+# approval. A dry run (-WhatIf) stays unelevated, since it changes nothing.
+$isAdministrator = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdministrator -and -not $WhatIfPreference) {
+    $argumentList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
+    foreach ($parameter in $PSBoundParameters.GetEnumerator()) {
+        if ($parameter.Value -is [System.Management.Automation.SwitchParameter]) {
+            if ($parameter.Value.IsPresent) { $argumentList += "-$($parameter.Key)" }
+        }
+        else {
+            $argumentList += "-$($parameter.Key)", "`"$($parameter.Value)`""
+        }
+    }
+    Write-Host 'Not elevated. Asking Windows for administrator rights (UAC).'
+    $elevated = Start-Process -FilePath 'pwsh' -ArgumentList $argumentList -Verb RunAs -Wait -PassThru
+    exit $elevated.ExitCode
+}
 
 # Windows PowerShell 5.1 leaves $PSScriptRoot empty in parameter defaults under -File, so the default is set here.
 if (-not $DebugDirectory) { $DebugDirectory = Join-Path $PSScriptRoot '..\..\..\..\..\artifacts\webapp-debug' }
@@ -389,7 +408,7 @@ if ($useService) {
     }
 
     # Attaching to the LocalSystem service needs an elevated debugger, and DTE only lists Visual Studio at the same
-    # integrity level. The script does not elevate itself and asks nothing: it runs elevated through the Script Helper
+    # integrity level. The script elevates itself (UAC prompt) and asks nothing else: it runs elevated through the Script Helper
     # broker (.elevated.json lists it), or from the elevated Visual Studio's F5 profile. Without elevation it stops
     # here, before anything is staged.
     $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
