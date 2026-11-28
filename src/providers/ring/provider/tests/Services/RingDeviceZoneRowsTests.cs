@@ -57,7 +57,8 @@ namespace VideoForensics.Providers.Ring.Tests.Services
 
             DeviceSettingsChildren? children = RingDeviceDetailsMapper.ToSettingsChildrenWithFeatures(details!, DeviceId);
 
-            Assert.Equal(new long?[] { 0, 1, 0 }, children!.RingMotionZones!.OrderBy(r => r.Position).Select(r => r.Value).ToArray());
+            // motion_zones is skipped until Ring's shape is mapped, so no zone rows are read from the settings.
+            Assert.Null(children!.RingMotionZones);
             RingDeviceAdvancedMotionDetectionType type = Assert.Single(children.RingAdvancedMotionDetectionTypes!);
             Assert.Equal("human", type.DetectionType);
             Assert.Equal(0, type.Position);

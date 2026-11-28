@@ -336,7 +336,8 @@ namespace VideoForensics.Providers.Ring.Tests
             Assert.Equal("zone1", zone.ZoneKey);
             Assert.Equal(2, zone.Vertices.Count);
             _ = Assert.Single(children.RingIgnoreZones!);
-            Assert.Equal(new long?[] { 1, 0 }, children.RingMotionZones!.OrderBy(m => m.Position).Select(m => m.Value).ToArray());
+            // motion_zones is skipped until Ring's shape is mapped, so no zone rows are read from the settings.
+            Assert.Null(children.RingMotionZones);
             Assert.Equal("human", Assert.Single(children.RingAdvancedMotionDetectionTypes!).DetectionType);
             Assert.True(children.RingSettings!.AdvancedMotionZonesEnabled);
             Assert.Equal("8vertices", children.RingSettings.AdvancedMotionZonesType);

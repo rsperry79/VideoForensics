@@ -81,8 +81,9 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public IgnoreZones IgnoreZones { get; set; }
 
-        [JsonPropertyName("motion_zones")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        // Ring's motion_zones shape changed; the value is not read until it is mapped.
+
+        [JsonIgnore]
         public long?[] MotionZones { get; set; }
 
         [JsonPropertyName("advanced_motion_detection_types")]
