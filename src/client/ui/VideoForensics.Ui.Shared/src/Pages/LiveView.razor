@@ -265,8 +265,10 @@ else
     private async Task GrabStillAsync(Guid id)
     {
         CloseMenu();
+        Logger.LogInformation("Live-view still grab requested for device {DeviceId}: live={IsLive}, moduleLoaded={ModuleLoaded}", id, IsLive(id), _jsModule is not null);
         if (!IsLive(id) || _jsModule is null)
         {
+            Logger.LogWarning("Live-view still grab skipped for device {DeviceId}: player not live or module not loaded", id);
             return;
         }
 
@@ -275,13 +277,16 @@ else
         {
             string? jpegBase64 = await _jsModule.InvokeAsync<string?>("grabLiveFrame", PlayerIdFor(id), fileName);
             string? actor = EvidenceActions.ResolveOperatorActor(SessionState.OperatorId);
+            Logger.LogInformation("Live-view still frame for device {DeviceId}: jpegChars={JpegChars}, operatorKnown={OperatorKnown}", id, jpegBase64?.Length ?? 0, !string.IsNullOrEmpty(actor));
             if (string.IsNullOrEmpty(jpegBase64) || string.IsNullOrEmpty(actor))
             {
+                Logger.LogWarning("Live-view still not stored for device {DeviceId}: no frame from the player or no operator id", id);
                 _error = L["GrabStillFailed"];
                 return;
             }
 
             LiveStillResult stored = await StillCapture.CaptureAsync(id, Convert.FromBase64String(jpegBase64), actor, CancellationToken.None);
+            Logger.LogInformation("Live-view still store result for device {DeviceId}: success={Success}, message={Message}", id, stored.Success, stored.Message ?? stored.Error.ToString());
             if (stored.Success && stored.MediaItemId is Guid stillId)
             {
                 _storedStills[id] = stillId;
@@ -296,6 +301,11 @@ else
         {
             Logger.LogError("Could not grab a live-view still: {ExceptionType}: {Message}", ex.GetType().FullName, ex.Message);
             _error = L["GrabStillFailed"];
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Live-view still grab failed unexpectedly for device {DeviceId}", id);
+            throw;
         }
     }
 
