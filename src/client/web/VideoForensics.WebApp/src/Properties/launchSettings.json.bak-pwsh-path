@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "debug-webapp-service": {
+      "applicationUrl": "http://localhost:5162",
+      "commandName": "Executable",
+      "executablePath": "pwsh.exe",
+      "commandLineArgs": "-NoProfile -ExecutionPolicy Bypass -File $(SolutionDir)\\src\\client\\web\\VideoForensics.WebApp\\scripts\\Debug-WebAppService.ps1",
+      "workingDirectory": ".",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "http": {
+      "applicationUrl": "http://localhost:5162",
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+            "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    },
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7004;http://localhost:5162",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

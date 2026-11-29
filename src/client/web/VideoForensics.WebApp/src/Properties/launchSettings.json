@@ -4,7 +4,7 @@
     "debug-webapp-service": {
       "applicationUrl": "http://localhost:5162",
       "commandName": "Executable",
-      "executablePath": "pwsh.exe",
+      "executablePath": "C:\\Users\\rsper\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe",
       "commandLineArgs": "-NoProfile -ExecutionPolicy Bypass -File $(SolutionDir)\\src\\client\\web\\VideoForensics.WebApp\\scripts\\Debug-WebAppService.ps1",
       "workingDirectory": ".",
       "launchBrowser": true,
