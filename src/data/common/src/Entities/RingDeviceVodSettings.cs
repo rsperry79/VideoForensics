@@ -9,6 +9,9 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring vod_settings.prepare_timeout_ms.</summary>
+        public int? PrepareTimeoutMs { get; set; }
+
         /// <summary>settings.vod_settings.cached_vod_domain.</summary>
         public string? CachedVodDomain { get; set; }
 

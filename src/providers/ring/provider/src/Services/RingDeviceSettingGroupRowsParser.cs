@@ -80,6 +80,10 @@ namespace VideoForensics.Providers.Ring.Services
                 LiveViewPresetProfile = RingDeviceSettingsParser.Text(f, notes, "backend_settings", "live_view_preset_profile"),
                 MotionSnoozePresetProfile = RingDeviceSettingsParser.Text(f, notes, "backend_settings", "motion_snooze_preset_profile"),
                 MotionWarningEnabled = RingDeviceSettingsParser.Bool(f, notes, "backend_settings", "motion_warning_enabled"),
+                FlickElimRecommendedMode = RingDeviceSettingsParser.Int(f, notes, "backend_settings", "flick_elim_recommended_mode"),
+                PackageWarningEnabled = RingDeviceSettingsParser.Bool(f, notes, "backend_settings", "package_warning_enabled"),
+                SmartMediaDescriptionsLongEnabled = RingDeviceSettingsParser.Bool(f, notes, "backend_settings", "smart_media_descriptions_long_enabled"),
+                UserSpecifiedRecording24x7Ttl = RingDeviceSettingsParser.Int(f, notes, "backend_settings", "user_specified_recording_24x7_ttl"),
                 PaidFeaturesAiAlexaPlusGreetings = RingDeviceSettingsParser.Bool(f, notes, "backend_settings", "paid_features", "ai_alexa_plus_greetings"),
                 PaidFeaturesAiAutomatedWarnings = RingDeviceSettingsParser.Bool(f, notes, "backend_settings", "paid_features", "ai_automated_warnings"),
                 PaidFeaturesAiLabsDailyClips = RingDeviceSettingsParser.Bool(f, notes, "backend_settings", "paid_features", "ai_labs_daily_clips"),
@@ -100,6 +104,12 @@ namespace VideoForensics.Providers.Ring.Services
 
             var clientDevice = new RingDeviceClientDeviceSettings
             {
+                AnimalDetectionEligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "animal_detection_eligible"),
+                LivePipMode = RingDeviceSettingsParser.Text(f, notes, "client_device_settings", "live_view_pip_mode"),
+                MaxResolutionModeEligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "max_resolution_mode_eligible"),
+                MotionStopEdgeEligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "motion_stop_edge_eligible"),
+                PersonIdentityEligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "person_identity_eligible"),
+                Recording24x7Eligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "recording_24x7_eligible"),
                 AdvancedMotionEnabled = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "advanced_motion_enabled"),
                 CfesEligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "cfes_eligible"),
                 DynamicNetworkSwitchingEligible = RingDeviceSettingsParser.Bool(f, notes, "client_device_settings", "dynamic_network_switching_eligible"),
@@ -128,6 +138,15 @@ namespace VideoForensics.Providers.Ring.Services
 
             var general = new RingDeviceGeneralSettings
             {
+                ActiveStreamingEventLedEnabled = RingDeviceSettingsParser.Bool(f, notes, "general_settings", "active_streaming_event_led_enabled"),
+                AutoPowerEnabled = RingDeviceSettingsParser.Bool(f, notes, "general_settings", "auto_power_enabled"),
+                IfpMonitorEnabled = RingDeviceSettingsParser.Bool(f, notes, "general_settings", "ifp_monitor_enabled"),
+                LogSelectedSink = RingDeviceSettingsParser.Int(f, notes, "general_settings", "log_selected_sink"),
+                LumaLightThreshold = RingDeviceSettingsParser.Int(f, notes, "general_settings", "luma_light_threshold"),
+                LumaNightThreshold = RingDeviceSettingsParser.Int(f, notes, "general_settings", "luma_night_threshold"),
+                NightMode = RingDeviceSettingsParser.Bool(f, notes, "general_settings", "night_mode"),
+                PowerMode = RingDeviceSettingsParser.Text(f, notes, "general_settings", "power_mode"),
+                RebootPeriodDays = RingDeviceSettingsParser.Int(f, notes, "general_settings", "reboot_period_days"),
                 CountryCode = RingDeviceSettingsParser.Text(f, notes, "general_settings", "country_code"),
                 CountryCodeEnabled = RingDeviceSettingsParser.Bool(f, notes, "general_settings", "country_code_enabled"),
                 DataCollectionEnabled = RingDeviceSettingsParser.Bool(f, notes, "general_settings", "data_collection_enabled"),
@@ -163,6 +182,14 @@ namespace VideoForensics.Providers.Ring.Services
 
             var motion = new RingDeviceMotionSettings
             {
+                EnableIndoorMode = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "enable_indoor_mode"),
+                EnableIrLed = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "enable_ir_led"),
+                EnablePirValidation = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "enable_pir_validation"),
+                EnableRlmd = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "enable_rlmd"),
+                IrLedSettings = RingDeviceSettingsParser.Int(f, notes, "motion_settings", "ir_led_settings"),
+                MotionSnoozePrivacyTimeout = RingDeviceSettingsParser.Int(f, notes, "motion_settings", "motion_snooze_privacy_timeout"),
+                PirMaskAdaptEnabled = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "pir_mask_adapt_enabled"),
+                RlmdDistance = RingDeviceSettingsParser.Int(f, notes, "motion_settings", "rlmd_distance"),
                 AdvancedMotionDetectionEnabled = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "advanced_motion_detection_enabled"),
                 AdvancedMotionDetectionHumanOnlyMode = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "advanced_motion_detection_human_only_mode"),
                 AdvancedMotionDetectionLoiteringMode = RingDeviceSettingsParser.Bool(f, notes, "motion_settings", "advanced_motion_detection_loitering_mode"),
@@ -190,6 +217,8 @@ namespace VideoForensics.Providers.Ring.Services
 
             var snapshot = new RingDeviceSnapshotSettings
             {
+                EnableLimitedNetworkRichNotifications = RingDeviceSettingsParser.Bool(f, notes, "snapshot_settings", "enable_limited_network_rich_notifications"),
+                FrequencySecsPowered = RingDeviceSettingsParser.Int(f, notes, "snapshot_settings", "frequency_secs_powered"),
                 CloseContainer = RingDeviceSettingsParser.Int(f, notes, "snapshot_settings", "close_container"),
                 FrequencyAfterSecs = RingDeviceSettingsParser.Int(f, notes, "snapshot_settings", "frequency_after_secs"),
                 FrequencySecs = RingDeviceSettingsParser.Int(f, notes, "snapshot_settings", "frequency_secs"),
@@ -201,6 +230,7 @@ namespace VideoForensics.Providers.Ring.Services
 
             var stream = new RingDeviceStreamSettings
             {
+                Setting = RingDeviceSettingsParser.Int(f, notes, "stream_settings", "setting"),
                 ActiveStreamingProfile = RingDeviceSettingsParser.Text(f, notes, "stream_settings", "active_streaming_profile"),
                 Profile = RingDeviceSettingsParser.Int(f, notes, "stream_settings", "profile"),
                 StreamingProfilesRmsHost = RingDeviceSettingsParser.Text(f, notes, "stream_settings", "streaming_profiles", "rms", "host"),
@@ -274,6 +304,7 @@ namespace VideoForensics.Providers.Ring.Services
 
             var vod = new RingDeviceVodSettings
             {
+                PrepareTimeoutMs = RingDeviceSettingsParser.Int(f, notes, "vod_settings", "prepare_timeout_ms"),
                 CachedVodDomain = RingDeviceSettingsParser.Text(f, notes, "vod_settings", "cached_vod_domain"),
                 Enable = RingDeviceSettingsParser.Bool(f, notes, "vod_settings", "enable"),
                 ForcedEnableVod = RingDeviceSettingsParser.Bool(f, notes, "vod_settings", "forced_enable_vod"),

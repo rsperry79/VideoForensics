@@ -4812,6 +4812,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("EnableRichNotifications")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("FlickElimRecommendedMode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("LiveViewDisabled")
                         .HasColumnType("INTEGER");
 
@@ -4822,6 +4825,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<bool?>("MotionWarningEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PackageWarningEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("PaidFeaturesAiAlexaPlusGreetings")
@@ -4860,6 +4866,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("PaidFeaturesUnverifiedMotion")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("SmartMediaDescriptionsLongEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("TermsOfServiceAcceptedAutoreply")
                         .HasColumnType("INTEGER");
 
@@ -4870,6 +4879,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("UserSpecifiedFootageHoursTtl")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("UserSpecifiedRecording24x7Ttl")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("UserSpecifiedRecordingTtl")
@@ -4892,6 +4904,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("AdvancedMotionEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("AnimalDetectionEligible")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("CfesEligible")
                         .HasColumnType("INTEGER");
 
@@ -4904,10 +4919,19 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("LightScheduleEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("LivePipMode")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool?>("LocalPlaybackEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("MaxResolutionModeEligible")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("MotionMessageEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("MotionStopEdgeEligible")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("MotionZoneRecommendation")
@@ -4919,7 +4943,13 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("PeopleOnlyEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("PersonIdentityEligible")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("PtzSetupComplete")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("Recording24x7Eligible")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("RichNotificationsEligible")
@@ -5194,6 +5224,12 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("ActiveStreamingEventLedEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("AutoPowerEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("CountryCode")
                         .HasColumnType("TEXT");
 
@@ -5215,16 +5251,37 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("FirmwaresLocked")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("IfpMonitorEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("Lite24x7Enabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("Lite24x7Subscribed")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("LogSelectedSink")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LumaLightThreshold")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LumaNightThreshold")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("NightMode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("OfflineMotionEventEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("OfflineMotionEventSubscribed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PowerMode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RebootPeriodDays")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("TheftAlarmEnable")
@@ -5588,13 +5645,28 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("EnableAudio")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("EnableIndoorMode")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("EnableIr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EnableIrLed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EnablePirValidation")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("EnableRecording")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("EnableRlmd")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("EndDetection")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("IrLedSettings")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("LoiteringThreshold")
@@ -5606,7 +5678,16 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("MotionSnoozeDeviceEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("MotionSnoozePrivacyTimeout")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("MotionSnoozeThresholdMins")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PirMaskAdaptEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RlmdDistance")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdatedAtUtc")
@@ -6072,10 +6153,16 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("EnableLimitedNetworkRichNotifications")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("FrequencyAfterSecs")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("FrequencySecs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FrequencySecsPowered")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("Lite24x7ResolutionP")
@@ -6114,6 +6201,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<int?>("Profile")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Setting")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("StreamingProfilesRmsHost")
@@ -6352,6 +6442,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("ForcedEnableVod")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PrepareTimeoutMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ToggledAt")
