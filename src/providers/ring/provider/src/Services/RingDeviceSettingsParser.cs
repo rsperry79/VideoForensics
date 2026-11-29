@@ -408,7 +408,7 @@ namespace VideoForensics.Providers.Ring.Services
             r.SheilaLocalStorageEnabled = Bool(f, notes, "sheila_settings", "local_storage_enabled");
             r.EncryptionEnabled = Bool(f, notes, "video_settings", "encryption_enabled");
             r.EncryptionMethod = Int(f, notes, "video_settings", "encryption_method");
-            r.EncryptionEligibilityMode = Text(f, notes, "video_settings", "encryption_eligibility_mode");
+            r.EncryptionEligibilityMode = Int(f, notes, "video_settings", "encryption_eligibility_mode");
             r.Recording24x7Mode = Int(f, notes, "video_settings", "recording_24x7_mode");
             r.NaturalLanguageSearchEnabled = Bool(f, notes, "cv_settings", "search_types", "natural_language_search", "enabled");
             r.NaturalLanguageSearchMode = Text(f, notes, "cv_settings", "search_types", "natural_language_search", "mode");

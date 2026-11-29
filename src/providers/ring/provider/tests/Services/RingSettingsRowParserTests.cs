@@ -26,7 +26,7 @@ namespace VideoForensics.Providers.Ring.Tests.Services
                  "lite_24x7": {"enabled": true, "frequency_secs": 180, "resolution_p": 360, "subscribed": false},
                  "server_settings": {"ring_media_server_enabled": true, "ring_media_server_host": "rms-fake.example.invalid"},
                  "sheila_settings": {"cv_processing_enabled": false, "local_storage_enabled": true},
-                 "video_settings": {"encryption_enabled": true, "encryption_method": 3, "encryption_eligibility_mode": "eligible", "recording_24x7_mode": 2},
+                 "video_settings": {"encryption_enabled": true, "encryption_method": 3, "encryption_eligibility_mode": 6, "recording_24x7_mode": 2},
                  "cv_settings": {"search_types": {"natural_language_search": {"enabled": true, "mode": "cloud"}}},
                  "concierge_settings": {"mode": "autoreply", "alexa_settings": {"delay_ms": 1000}, "autoreply_settings": {"delay_ms": 2000}},
                  "audio_settings": {"enable_live_view_audio_override": false},
@@ -54,7 +54,7 @@ namespace VideoForensics.Providers.Ring.Tests.Services
             Assert.True(r.SheilaLocalStorageEnabled);
             Assert.True(r.EncryptionEnabled);
             Assert.Equal(3, r.EncryptionMethod);
-            Assert.Equal("eligible", r.EncryptionEligibilityMode);
+            Assert.Equal(6, r.EncryptionEligibilityMode);
             Assert.Equal(2, r.Recording24x7Mode);
             Assert.True(r.NaturalLanguageSearchEnabled);
             Assert.Equal("cloud", r.NaturalLanguageSearchMode);

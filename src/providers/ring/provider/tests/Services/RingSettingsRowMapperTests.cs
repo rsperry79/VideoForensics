@@ -40,7 +40,7 @@ namespace VideoForensics.Providers.Ring.Tests.Services
             Assert.True(ring.Lite24x7Subscribed);
             Assert.Equal(360, ring.Lite24x7ResolutionP);
             Assert.Equal("rms-fake.example.invalid", ring.RingMediaServerHost);
-            Assert.Equal("fake-mode", ring.EncryptionEligibilityMode);
+            Assert.Equal(6, ring.EncryptionEligibilityMode);
             Assert.True(ring.NaturalLanguageSearchEnabled);
             Assert.Equal(10000, ring.ConciergeAlexaDelayMs);
             Assert.Equal(5, ring.PirZone1Sensitivity);

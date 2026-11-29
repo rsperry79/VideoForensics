@@ -15,7 +15,7 @@ namespace VideoForensics.Data.Database.Configurations
             _ = builder.Property(s => s.RichNotificationsSceneSource).HasMaxLength(64);
             _ = builder.Property(s => s.TermsOfServiceAccepted).HasMaxLength(64);
             _ = builder.Property(s => s.RingMediaServerHost).HasMaxLength(256);
-            _ = builder.Property(s => s.EncryptionEligibilityMode).HasMaxLength(64);
+            
             _ = builder.Property(s => s.NaturalLanguageSearchMode).HasMaxLength(64);
             _ = builder.Property(s => s.ConciergeMode).HasMaxLength(64);
             _ = builder.Property(s => s.FlickElimRecommendedMode).HasMaxLength(64);
