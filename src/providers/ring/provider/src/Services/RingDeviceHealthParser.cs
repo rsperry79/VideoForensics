@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 using VideoForensics.Data.Common.Entities;
@@ -189,11 +190,58 @@ namespace VideoForensics.Providers.Ring.Services
                 { bool ok = v.ValueKind is JsonValueKind.String or JsonValueKind.Null; x.BatteryVoltage2 = ok ? v.GetString() : null; return ok; }
                 case "battery_percentage_category_2":
                 { bool ok = RingJsonValue.TryText(v, out string? r); x.SecondBatteryPercentageCategory = r; return ok; }
+                case "channel":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.Channel = r; return ok; }
+                case "egress_tx_rate":
+                { bool ok = TryNumericText(v, out decimal? r); x.EgressTxRate = r; return ok; }
+                case "egress_tx_rate_category":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.EgressTxRateCategory = r; return ok; }
+                case "fast_ping_hop1_score":
+                { bool ok = TryNumericText(v, out decimal? r); x.FastPingHop1Score = r; return ok; }
+                case "tx_rate":
+                { bool ok = RingJsonValue.TryInt(v, out int? r); x.TxRate = r; return ok; }
+                case "current_bandwidth_category":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.CurrentBandwidthCategory = r; return ok; }
+                case "pref_run_mode":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.PrefRunMode = r; return ok; }
+                case "run_mode":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.RunMode = r; return ok; }
+                case "ac_power":
+                { bool ok = RingJsonValue.TryInt(v, out int? r); x.AcPower = r; return ok; }
+                case "battery_save":
+                { bool ok = RingJsonValue.TryBool(v, out bool? r); x.BatterySave = r; return ok; }
+                case "encryption_group_error":
+                { bool ok = RingJsonValue.TryInt(v, out int? r); x.EncryptionGroupError = r; return ok; }
+                case "iperf_tcp_throughput":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.IperfTcpThroughput = r; return ok; }
+                case "night_light_state":
+                { bool ok = RingJsonValue.TryBool(v, out bool? r); x.NightLightState = r; return ok; }
                 case "battery_voltage_category_2":
                 { bool ok = RingJsonValue.TryText(v, out string? r); x.SecondBatteryVoltageCategory = r; return ok; }
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Reads a decimal that Ring may send either as a JSON number or as a numeric string ("11.52"). Null is accepted; any other
+        /// text is rejected so the caller notes it instead of storing a guess.
+        /// </summary>
+        private static bool TryNumericText(JsonElement v, out decimal? result)
+        {
+            if (RingJsonValue.TryDecimal(v, out result))
+            {
+                return true;
+            }
+
+            if (v.ValueKind == JsonValueKind.String && decimal.TryParse(v.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out decimal parsed))
+            {
+                result = parsed;
+                return true;
+            }
+
+            result = null;
+            return v.ValueKind == JsonValueKind.Null;
         }
 
         /// <summary>True when the battery entry carries a real reading. A wired device's entry has every reading null.</summary>

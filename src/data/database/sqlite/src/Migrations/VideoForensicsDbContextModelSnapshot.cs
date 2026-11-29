@@ -15,7 +15,7 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.14");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("VideoForensics.Data.Common.Entities.AccessAuditLogEntity", b =>
                 {
@@ -5252,6 +5252,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("AcPower")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long?>("BandwidthLastTime")
                         .HasColumnType("INTEGER");
 
@@ -5271,6 +5274,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("BatteryPresent")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool?>("BatterySave")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal?>("BatteryVoltage")
                         .HasColumnType("TEXT");
 
@@ -5281,6 +5287,12 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Channel")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CurrentBandwidthCategory")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("TEXT");
 
@@ -5288,11 +5300,23 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal?>("EgressTxRate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("EgressTxRateCategory")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("EncryptionGroupError")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("ExtPowerState")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("ExternalConnection")
                         .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("FastPingHop1Score")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("FirmwareVersion")
                         .HasMaxLength(128)
@@ -5305,9 +5329,15 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("HatchOpen")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("IperfTcpThroughput")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("NetworkConnectionValue")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("NightLightState")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool?>("NightModeOn")
                         .HasColumnType("INTEGER");
@@ -5326,6 +5356,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("PrefRunMode")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool?>("PtzConnected")
                         .HasColumnType("INTEGER");
 
@@ -5334,6 +5367,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
 
                     b.Property<string>("RssiCategory")
                         .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RunMode")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SecondBatteryPercentageCategory")
@@ -5357,6 +5393,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<string>("TransformerVoltageCategory")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("TxRate")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("TEXT");
