@@ -81,6 +81,90 @@ namespace VideoForensics.Data.Common.Entities
         /// </summary>
         public int? EncryptionEligibilityMode { get; set; }
 
+        /// <summary>Ring profiles.full_power.light_snooze_settings.duration.</summary>
+        public int? FullPowerLightSnoozeDuration { get; set; }
+
+        /// <summary>Ring profiles.full_power.motion_settings.advanced_motion_detection_enabled.</summary>
+        public bool? FullPowerAdvancedMotionDetectionEnabled { get; set; }
+
+        /// <summary>Ring profiles.full_power.motion_settings.advanced_motion_detection_human_only_mode.</summary>
+        public bool? FullPowerAdvancedMotionDetectionHumanOnlyMode { get; set; }
+
+        /// <summary>Ring profiles.full_power.motion_settings.advanced_motion_detection_loitering_mode.</summary>
+        public bool? FullPowerAdvancedMotionDetectionLoiteringMode { get; set; }
+
+        /// <summary>Ring profiles.full_power.motion_settings.advanced_motion_glance_enabled.</summary>
+        public bool? FullPowerAdvancedMotionGlanceEnabled { get; set; }
+
+        /// <summary>Ring profiles.full_power.motion_settings.advanced_motion_recording_human_mode.</summary>
+        public bool? FullPowerAdvancedMotionRecordingHumanMode { get; set; }
+
+        /// <summary>Ring profiles.full_power.pir_settings.sensitivity_1.</summary>
+        public int? FullPowerPirSensitivity1 { get; set; }
+
+        /// <summary>Ring profiles.full_power.pir_settings.sensitivity_2.</summary>
+        public int? FullPowerPirSensitivity2 { get; set; }
+
+        /// <summary>Ring profiles.full_power.pir_settings.sensitivity_3.</summary>
+        public int? FullPowerPirSensitivity3 { get; set; }
+
+        /// <summary>Ring profiles.full_power.pir_settings.zone_enable.</summary>
+        public int? FullPowerPirZoneEnable { get; set; }
+
+        /// <summary>Ring profiles.full_power.pir_settings.zone_mask.</summary>
+        public int? FullPowerPirZoneMask { get; set; }
+
+        /// <summary>Ring profiles.full_power.server_settings.ring_media_server_enabled.</summary>
+        public bool? FullPowerRingMediaServerEnabled { get; set; }
+
+        /// <summary>Ring profiles.full_power.stream_settings.active_streaming_profile.</summary>
+        public string? FullPowerActiveStreamingProfile { get; set; }
+
+        /// <summary>Ring profiles.full_power.video_settings.aspect_ratio.</summary>
+        public string? FullPowerAspectRatio { get; set; }
+
+        /// <summary>Ring profiles.low_power.light_snooze_settings.duration.</summary>
+        public int? LowPowerLightSnoozeDuration { get; set; }
+
+        /// <summary>Ring profiles.low_power.motion_settings.advanced_motion_detection_enabled.</summary>
+        public bool? LowPowerAdvancedMotionDetectionEnabled { get; set; }
+
+        /// <summary>Ring profiles.low_power.motion_settings.advanced_motion_detection_human_only_mode.</summary>
+        public bool? LowPowerAdvancedMotionDetectionHumanOnlyMode { get; set; }
+
+        /// <summary>Ring profiles.low_power.motion_settings.advanced_motion_detection_loitering_mode.</summary>
+        public bool? LowPowerAdvancedMotionDetectionLoiteringMode { get; set; }
+
+        /// <summary>Ring profiles.low_power.motion_settings.advanced_motion_glance_enabled.</summary>
+        public bool? LowPowerAdvancedMotionGlanceEnabled { get; set; }
+
+        /// <summary>Ring profiles.low_power.motion_settings.advanced_motion_recording_human_mode.</summary>
+        public bool? LowPowerAdvancedMotionRecordingHumanMode { get; set; }
+
+        /// <summary>Ring profiles.low_power.pir_settings.sensitivity_1.</summary>
+        public int? LowPowerPirSensitivity1 { get; set; }
+
+        /// <summary>Ring profiles.low_power.pir_settings.sensitivity_2.</summary>
+        public int? LowPowerPirSensitivity2 { get; set; }
+
+        /// <summary>Ring profiles.low_power.pir_settings.sensitivity_3.</summary>
+        public int? LowPowerPirSensitivity3 { get; set; }
+
+        /// <summary>Ring profiles.low_power.pir_settings.zone_enable.</summary>
+        public int? LowPowerPirZoneEnable { get; set; }
+
+        /// <summary>Ring profiles.low_power.pir_settings.zone_mask.</summary>
+        public int? LowPowerPirZoneMask { get; set; }
+
+        /// <summary>Ring profiles.low_power.server_settings.ring_media_server_enabled.</summary>
+        public bool? LowPowerRingMediaServerEnabled { get; set; }
+
+        /// <summary>Ring profiles.low_power.stream_settings.active_streaming_profile.</summary>
+        public string? LowPowerActiveStreamingProfile { get; set; }
+
+        /// <summary>Ring profiles.low_power.video_settings.aspect_ratio.</summary>
+        public string? LowPowerAspectRatio { get; set; }
+
         /// <summary>settings.video_settings.recording_24x7_mode.</summary>
         public int? Recording24x7Mode { get; set; }
 

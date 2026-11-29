@@ -10,6 +10,10 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<RingZone> Motion { get; set; }
 
+        [JsonPropertyName("aerial")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public List<RingZone> Aerial { get; set; }
+
         [JsonPropertyName("package")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public List<RingZone> Package { get; set; }

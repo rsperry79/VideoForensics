@@ -895,6 +895,7 @@ namespace VideoForensics.Providers.Ring.Services
             var result = new List<DeviceZoneDetail>();
             AddZoneSettingsArray(result, "motion", zoneSettings.Motion);
             AddZoneSettingsArray(result, "package", zoneSettings.Package);
+            AddZoneSettingsArray(result, "aerial", zoneSettings.Aerial);
             return result;
         }
 

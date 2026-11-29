@@ -78,6 +78,34 @@ namespace VideoForensics.Providers.Ring.Services
             ["video_settings", "encryption_enabled"],
             ["video_settings", "encryption_method"],
             ["video_settings", "encryption_eligibility_mode"],
+            ["profiles", "full_power", "light_snooze_settings", "duration"],
+            ["profiles", "full_power", "motion_settings", "advanced_motion_detection_enabled"],
+            ["profiles", "full_power", "motion_settings", "advanced_motion_detection_human_only_mode"],
+            ["profiles", "full_power", "motion_settings", "advanced_motion_detection_loitering_mode"],
+            ["profiles", "full_power", "motion_settings", "advanced_motion_glance_enabled"],
+            ["profiles", "full_power", "motion_settings", "advanced_motion_recording_human_mode"],
+            ["profiles", "full_power", "pir_settings", "sensitivity_1"],
+            ["profiles", "full_power", "pir_settings", "sensitivity_2"],
+            ["profiles", "full_power", "pir_settings", "sensitivity_3"],
+            ["profiles", "full_power", "pir_settings", "zone_enable"],
+            ["profiles", "full_power", "pir_settings", "zone_mask"],
+            ["profiles", "full_power", "server_settings", "ring_media_server_enabled"],
+            ["profiles", "full_power", "stream_settings", "active_streaming_profile"],
+            ["profiles", "full_power", "video_settings", "aspect_ratio"],
+            ["profiles", "low_power", "light_snooze_settings", "duration"],
+            ["profiles", "low_power", "motion_settings", "advanced_motion_detection_enabled"],
+            ["profiles", "low_power", "motion_settings", "advanced_motion_detection_human_only_mode"],
+            ["profiles", "low_power", "motion_settings", "advanced_motion_detection_loitering_mode"],
+            ["profiles", "low_power", "motion_settings", "advanced_motion_glance_enabled"],
+            ["profiles", "low_power", "motion_settings", "advanced_motion_recording_human_mode"],
+            ["profiles", "low_power", "pir_settings", "sensitivity_1"],
+            ["profiles", "low_power", "pir_settings", "sensitivity_2"],
+            ["profiles", "low_power", "pir_settings", "sensitivity_3"],
+            ["profiles", "low_power", "pir_settings", "zone_enable"],
+            ["profiles", "low_power", "pir_settings", "zone_mask"],
+            ["profiles", "low_power", "server_settings", "ring_media_server_enabled"],
+            ["profiles", "low_power", "stream_settings", "active_streaming_profile"],
+            ["profiles", "low_power", "video_settings", "aspect_ratio"],
             ["video_settings", "recording_24x7_mode"],
             ["cv_settings", "search_types", "natural_language_search", "enabled"],
             ["cv_settings", "search_types", "natural_language_search", "mode"],
@@ -410,6 +438,8 @@ namespace VideoForensics.Providers.Ring.Services
             r.EncryptionMethod = Int(f, notes, "video_settings", "encryption_method");
             r.EncryptionEligibilityMode = Int(f, notes, "video_settings", "encryption_eligibility_mode");
             r.Recording24x7Mode = Int(f, notes, "video_settings", "recording_24x7_mode");
+            ApplyProfile(f, notes, r, "full_power", fullPower: true);
+            ApplyProfile(f, notes, r, "low_power", fullPower: false);
             r.NaturalLanguageSearchEnabled = Bool(f, notes, "cv_settings", "search_types", "natural_language_search", "enabled");
             r.NaturalLanguageSearchMode = Text(f, notes, "cv_settings", "search_types", "natural_language_search", "mode");
             r.ConciergeMode = Text(f, notes, "concierge_settings", "mode");
@@ -453,6 +483,45 @@ namespace VideoForensics.Providers.Ring.Services
 
             notes.Add("created_at not stored: not an ISO-8601 date-time (String)");
             return null;
+        }
+
+        /// <summary>Reads one power-mode profile (full_power or low_power) into its own columns.</summary>
+        private static void ApplyProfile(IReadOnlyDictionary<string, JsonElement> f, List<string> notes, RingDeviceSettings r, string mode, bool fullPower)
+        {
+            if (fullPower)
+            {
+                r.FullPowerLightSnoozeDuration = Int(f, notes, "profiles", mode, "light_snooze_settings", "duration");
+                r.FullPowerAdvancedMotionDetectionEnabled = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_detection_enabled");
+                r.FullPowerAdvancedMotionDetectionHumanOnlyMode = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_detection_human_only_mode");
+                r.FullPowerAdvancedMotionDetectionLoiteringMode = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_detection_loitering_mode");
+                r.FullPowerAdvancedMotionGlanceEnabled = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_glance_enabled");
+                r.FullPowerAdvancedMotionRecordingHumanMode = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_recording_human_mode");
+                r.FullPowerPirSensitivity1 = Int(f, notes, "profiles", mode, "pir_settings", "sensitivity_1");
+                r.FullPowerPirSensitivity2 = Int(f, notes, "profiles", mode, "pir_settings", "sensitivity_2");
+                r.FullPowerPirSensitivity3 = Int(f, notes, "profiles", mode, "pir_settings", "sensitivity_3");
+                r.FullPowerPirZoneEnable = Int(f, notes, "profiles", mode, "pir_settings", "zone_enable");
+                r.FullPowerPirZoneMask = Int(f, notes, "profiles", mode, "pir_settings", "zone_mask");
+                r.FullPowerRingMediaServerEnabled = Bool(f, notes, "profiles", mode, "server_settings", "ring_media_server_enabled");
+                r.FullPowerActiveStreamingProfile = Text(f, notes, "profiles", mode, "stream_settings", "active_streaming_profile");
+                r.FullPowerAspectRatio = Text(f, notes, "profiles", mode, "video_settings", "aspect_ratio");
+            }
+            else
+            {
+                r.LowPowerLightSnoozeDuration = Int(f, notes, "profiles", mode, "light_snooze_settings", "duration");
+                r.LowPowerAdvancedMotionDetectionEnabled = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_detection_enabled");
+                r.LowPowerAdvancedMotionDetectionHumanOnlyMode = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_detection_human_only_mode");
+                r.LowPowerAdvancedMotionDetectionLoiteringMode = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_detection_loitering_mode");
+                r.LowPowerAdvancedMotionGlanceEnabled = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_glance_enabled");
+                r.LowPowerAdvancedMotionRecordingHumanMode = Bool(f, notes, "profiles", mode, "motion_settings", "advanced_motion_recording_human_mode");
+                r.LowPowerPirSensitivity1 = Int(f, notes, "profiles", mode, "pir_settings", "sensitivity_1");
+                r.LowPowerPirSensitivity2 = Int(f, notes, "profiles", mode, "pir_settings", "sensitivity_2");
+                r.LowPowerPirSensitivity3 = Int(f, notes, "profiles", mode, "pir_settings", "sensitivity_3");
+                r.LowPowerPirZoneEnable = Int(f, notes, "profiles", mode, "pir_settings", "zone_enable");
+                r.LowPowerPirZoneMask = Int(f, notes, "profiles", mode, "pir_settings", "zone_mask");
+                r.LowPowerRingMediaServerEnabled = Bool(f, notes, "profiles", mode, "server_settings", "ring_media_server_enabled");
+                r.LowPowerActiveStreamingProfile = Text(f, notes, "profiles", mode, "stream_settings", "active_streaming_profile");
+                r.LowPowerAspectRatio = Text(f, notes, "profiles", mode, "video_settings", "aspect_ratio");
+            }
         }
 
         internal static bool? Bool(IReadOnlyDictionary<string, JsonElement> f, List<string> notes, params string[] path)

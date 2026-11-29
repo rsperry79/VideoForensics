@@ -5880,6 +5880,48 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("FullPowerActiveStreamingProfile")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("FullPowerAdvancedMotionDetectionEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("FullPowerAdvancedMotionDetectionHumanOnlyMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("FullPowerAdvancedMotionDetectionLoiteringMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("FullPowerAdvancedMotionGlanceEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("FullPowerAdvancedMotionRecordingHumanMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FullPowerAspectRatio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("FullPowerLightSnoozeDuration")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FullPowerPirSensitivity1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FullPowerPirSensitivity2")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FullPowerPirSensitivity3")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FullPowerPirZoneEnable")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("FullPowerPirZoneMask")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("FullPowerRingMediaServerEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("Lite24x7Enabled")
                         .HasColumnType("INTEGER");
 
@@ -5893,6 +5935,48 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool?>("Lite24x7Subscribed")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LowPowerActiveStreamingProfile")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("LowPowerAdvancedMotionDetectionEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("LowPowerAdvancedMotionDetectionHumanOnlyMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("LowPowerAdvancedMotionDetectionLoiteringMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("LowPowerAdvancedMotionGlanceEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("LowPowerAdvancedMotionRecordingHumanMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LowPowerAspectRatio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("LowPowerLightSnoozeDuration")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LowPowerPirSensitivity1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LowPowerPirSensitivity2")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LowPowerPirSensitivity3")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LowPowerPirZoneEnable")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LowPowerPirZoneMask")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("LowPowerRingMediaServerEnabled")
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("MotionSensitivityProfile")
