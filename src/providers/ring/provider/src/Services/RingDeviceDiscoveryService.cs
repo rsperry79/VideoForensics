@@ -993,7 +993,7 @@ namespace VideoForensics.Providers.Ring.Services
                     continue;
                 }
 
-                Entities.GroupsResponse? groups = await FetchForSyncAsync("light group", () => session.GetGroups(locationGuid, ct), ct);
+                Entities.GroupsResponse? groups = await FetchForSyncAsync("light group", () => session.GetGroups(locationGuid, ct), ct, subject: location.Name);
                 if (groups != null)
                 {
                     await _settingsPersister.PersistLightGroupsAsync(groups, location.Id, ct);
@@ -1001,21 +1001,21 @@ namespace VideoForensics.Providers.Ring.Services
                 }
 
                 // A 404 means the location has no mode data (for example no Location Modes); that is expected, not a fault.
-                Entities.LocationMode? mode = await FetchForSyncAsync("location mode", () => session.GetLocationMode(locationGuid), ct, notFoundIsExpected: true);
+                Entities.LocationMode? mode = await FetchForSyncAsync("location mode", () => session.GetLocationMode(locationGuid), ct, notFoundIsExpected: true, subject: location.Name);
                 if (mode != null)
                 {
                     await _settingsPersister.PersistLocationModeAsync(mode, location.Id, ct);
                     _syncRunTally?.AddConfigArea();
                 }
 
-                Entities.LocationModeSettingsResponse? modeSettings = await FetchForSyncAsync("location mode settings", () => session.GetLocationModeSettings(locationGuid), ct, notFoundIsExpected: true);
+                Entities.LocationModeSettingsResponse? modeSettings = await FetchForSyncAsync("location mode settings", () => session.GetLocationModeSettings(locationGuid), ct, notFoundIsExpected: true, subject: location.Name);
                 if (modeSettings != null)
                 {
                     await _settingsPersister.PersistLocationModeSettingsAsync(modeSettings, location.Id, ct);
                     _syncRunTally?.AddConfigArea();
                 }
 
-                Entities.LocationModeSharingResponse? sharing = await FetchForSyncAsync("location mode sharing", () => session.GetLocationModeSharing(locationGuid), ct, notFoundIsExpected: true);
+                Entities.LocationModeSharingResponse? sharing = await FetchForSyncAsync("location mode sharing", () => session.GetLocationModeSharing(locationGuid), ct, notFoundIsExpected: true, subject: location.Name);
                 if (sharing != null)
                 {
                     await _settingsPersister.PersistLocationModeSharingAsync(sharing, location.Id, ct);
@@ -1023,7 +1023,7 @@ namespace VideoForensics.Providers.Ring.Services
                 }
 
                 // A 404 means the location has no alarm monitoring account; that is expected, not a fault.
-                Entities.AccountMonitoringStatusResponse? monitoring = await FetchForSyncAsync("account monitoring status", () => session.GetAccountMonitoringStatus(locationGuid, ct), ct, notFoundIsExpected: true);
+                Entities.AccountMonitoringStatusResponse? monitoring = await FetchForSyncAsync("account monitoring status", () => session.GetAccountMonitoringStatus(locationGuid, ct), ct, notFoundIsExpected: true, subject: location.Name);
                 if (monitoring != null)
                 {
                     await _settingsPersister.PersistAccountMonitoringStatusAsync(monitoring, location.Id, ct);
@@ -1083,7 +1083,7 @@ namespace VideoForensics.Providers.Ring.Services
         /// <paramref name="notFoundIsExpected"/> is set (the location has no such data), otherwise as a warning.
         /// Cancellation is rethrown. Only the settings area is logged, never an account or session identifier.
         /// </summary>
-        private async Task<T?> FetchForSyncAsync<T>(string area, Func<Task<T>> fetch, CancellationToken ct, bool notFoundIsExpected = false) where T : class
+        private async Task<T?> FetchForSyncAsync<T>(string area, Func<Task<T>> fetch, CancellationToken ct, bool notFoundIsExpected = false, string? subject = null) where T : class
         {
             try
             {
@@ -1100,7 +1100,13 @@ namespace VideoForensics.Providers.Ring.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError("Ring {Area} fetch failed; sync continues: {Message} ({ErrorType})", area, ex.Message, ex.GetType().Name);
+                if (subject == null)
+                {
+                    _logger.LogError("Ring {Area} fetch failed; sync continues: {Message} ({ErrorType})", area, ex.Message, ex.GetType().Name);
+                    return null;
+                }
+
+                _logger.LogError("Ring {Area} fetch failed for {Subject}; sync continues: {Message} ({ErrorType})", area, subject, ex.Message, ex.GetType().Name);
                 return null;
             }
         }

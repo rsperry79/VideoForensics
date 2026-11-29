@@ -259,6 +259,22 @@ namespace VideoForensics.Providers.Ring.Tests
             Assert.Null(state.LastConfigSyncUtc);
         }
 
+        [Fact]
+        public async Task RingConfigSyncGating_LocationModeForbidden_LogsLocationNameAndStatusWithoutIds()
+        {
+            StubSessionHandler handler = CreateHandler();
+            handler.Routes[ModeUrl] = (HttpStatusCode.Forbidden, "{\"error\":\"forbidden\"}");
+            var logger = new RecordingLogger();
+
+            _ = await SyncAsync(handler, CreateWriter(), new InMemorySyncState(), new ManualTimeProvider(StartUtc), logger);
+
+            (LogLevel Level, string Message) = Assert.Single(logger.Entries, e => e.Message.Contains("location mode fetch failed", StringComparison.Ordinal));
+            Assert.Equal(LogLevel.Error, Level);
+            Assert.Contains("Home", Message, StringComparison.Ordinal);
+            Assert.Contains("Forbidden", Message, StringComparison.Ordinal);
+            Assert.DoesNotContain(LocationId, Message, StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>Runs one sync on a fresh service instance (fresh locations cache) and returns the locations.</summary>
         private static async Task<IReadOnlyList<VideoForensics.Core.Providers.Common.Contracts.Location>> SyncAsync(
             StubSessionHandler handler, Mock<IRingAccountSettingsWriter> writer, InMemorySyncState state, ManualTimeProvider clock, RecordingLogger logger, SyncRunTally? tally = null,
