@@ -538,6 +538,7 @@ builder.Services.AddWebAppPairedSession();
 builder.Services.AddScoped<SessionNetworkContext>();
 // Re-captures the tier whenever a circuit's connection comes up, including a resume with no prerender.
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, SessionNetworkTierCircuitHandler>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, CircuitLifecycleLogHandler>();
 
 // Security Events page + SuperAdmin operator picker (plan §5.5): the WebApp's own Blazor UI reuses
 // the same HTTP-backed RemoteSecurityEventsService/RemoteAdminOperatorService that a MAUI client
