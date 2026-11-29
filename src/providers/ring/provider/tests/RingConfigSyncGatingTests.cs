@@ -268,9 +268,11 @@ namespace VideoForensics.Providers.Ring.Tests
 
             _ = await SyncAsync(handler, CreateWriter(), new InMemorySyncState(), new ManualTimeProvider(StartUtc), logger);
 
-            (LogLevel Level, string Message) = Assert.Single(logger.Entries, e => e.Message.Contains("location mode fetch failed", StringComparison.Ordinal));
-            Assert.Equal(LogLevel.Error, Level);
+            (LogLevel Level, string Message) = Assert.Single(logger.Entries, e => e.Message.Contains("location mode not permitted", StringComparison.Ordinal));
+            Assert.Equal(LogLevel.Warning, Level);
+            Assert.DoesNotContain(logger.Entries, e => e.Level == LogLevel.Error && e.Message.Contains("location mode", StringComparison.Ordinal));
             Assert.Contains("Home", Message, StringComparison.Ordinal);
+            Assert.Contains("ring-login@example.com", Message, StringComparison.Ordinal);
             Assert.Contains("Forbidden", Message, StringComparison.Ordinal);
             Assert.DoesNotContain(LocationId, Message, StringComparison.OrdinalIgnoreCase);
         }
@@ -289,6 +291,13 @@ namespace VideoForensics.Providers.Ring.Tests
             StubSessionHandler handler, Mock<IRingAccountSettingsWriter> writer, InMemorySyncState state, ManualTimeProvider clock, RecordingLogger logger, SyncRunTally? tally,
             SyncRunOptionsHolder? runOptions = null)
         {
+            var userId = Guid.NewGuid();
+            var accounts = new Mock<IProviderAccountWriteRepository>();
+            _ = accounts.Setup(a => a.GetAsync(AccountId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ProviderAccount { Id = AccountId, UserId = userId, ProviderName = "Ring" });
+            var users = new Mock<IUserWriteRepository>();
+            _ = users.Setup(u => u.GetAsync(userId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new User { Id = userId, ProviderUserKey = "ring-login@example.com", DisplayName = "ring-login@example.com" });
             var session = new Session("user@example.com", "password", handler);
             var sessionProvider = new Mock<ISessionProvider>();
             _ = sessionProvider.Setup(sp => sp.GetSession(AccountId)).Returns(session);
@@ -300,7 +309,9 @@ namespace VideoForensics.Providers.Ring.Tests
                 syncState: state,
                 timeProvider: clock,
                 syncRunTally: tally,
-                syncRunOptions: runOptions);
+                syncRunOptions: runOptions,
+                providerAccountRepository: accounts.Object,
+                userRepository: users.Object);
             _ = await session.Authenticate();
             return service;
         }

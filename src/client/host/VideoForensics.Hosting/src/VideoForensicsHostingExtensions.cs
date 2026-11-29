@@ -106,7 +106,9 @@ namespace VideoForensics.Client.Hosting
                 locationRepository: provider.GetRequiredService<ILocationWriteRepository>(),
                 settingsPersister: provider.GetRequiredService<RingAccountSettingsPersister>(),
                 eventHistoryWriter: provider.GetService<IRingEventHistoryWriter>(),
-                syncState: provider.GetService<IRingAccountSyncState>()
+                syncState: provider.GetService<IRingAccountSyncState>(),
+                providerAccountRepository: provider.GetService<VideoForensics.Data.Common.Contracts.IProviderAccountWriteRepository>(),
+                userRepository: provider.GetService<VideoForensics.Data.Common.Contracts.IUserWriteRepository>()
             );
         }
 

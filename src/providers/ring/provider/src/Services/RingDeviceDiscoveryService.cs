@@ -30,6 +30,9 @@ namespace VideoForensics.Providers.Ring.Services
         private readonly ISyncRunTally? _syncRunTally;
         private readonly ISyncRunOptions? _syncRunOptions;
         private readonly RingDeviceSettingsPersister? _deviceSettingsPersister;
+        private readonly IProviderAccountWriteRepository? _providerAccountRepository;
+        private readonly IUserWriteRepository? _userRepository;
+        private const string FallbackAccountName = "Ring account";
 
         // Sentinel used when a device's own location_id is missing from Ring's API response. Never
         // fall back to the locationId that was requested here - the legacy ring_devices endpoint's
@@ -65,10 +68,14 @@ namespace VideoForensics.Providers.Ring.Services
             TimeProvider? timeProvider = null,
             ISyncRunTally? syncRunTally = null,
             ISyncRunOptions? syncRunOptions = null,
-            RingDeviceSettingsPersister? deviceSettingsPersister = null)
+            RingDeviceSettingsPersister? deviceSettingsPersister = null,
+            IProviderAccountWriteRepository? providerAccountRepository = null,
+            IUserWriteRepository? userRepository = null)
         {
             _syncRunOptions = syncRunOptions;
             _deviceSettingsPersister = deviceSettingsPersister;
+            _providerAccountRepository = providerAccountRepository;
+            _userRepository = userRepository;
             _logger = logger;
             _sessionProvider = sessionProvider ?? throw new ArgumentNullException(nameof(sessionProvider));
             _metadataRepository = metadataRepository;
@@ -968,6 +975,7 @@ namespace VideoForensics.Providers.Ring.Services
             }
 
             bool accountLevelSucceeded = false;
+            string accountName = await ResolveAccountNameAsync(providerAccountId, ct);
 
             Entities.Profile? profile = await FetchForSyncAsync("profile", session.GetProfile, ct);
             if (profile != null)
@@ -993,7 +1001,8 @@ namespace VideoForensics.Providers.Ring.Services
                     continue;
                 }
 
-                Entities.GroupsResponse? groups = await FetchForSyncAsync("light group", () => session.GetGroups(locationGuid, ct), ct, subject: location.Name);
+                string subject = $"{location.Name} (account {accountName})";
+                Entities.GroupsResponse? groups = await FetchForSyncAsync("light group", () => session.GetGroups(locationGuid, ct), ct, subject: subject);
                 if (groups != null)
                 {
                     await _settingsPersister.PersistLightGroupsAsync(groups, location.Id, ct);
@@ -1001,21 +1010,21 @@ namespace VideoForensics.Providers.Ring.Services
                 }
 
                 // A 404 means the location has no mode data (for example no Location Modes); that is expected, not a fault.
-                Entities.LocationMode? mode = await FetchForSyncAsync("location mode", () => session.GetLocationMode(locationGuid), ct, notFoundIsExpected: true, subject: location.Name);
+                Entities.LocationMode? mode = await FetchForSyncAsync("location mode", () => session.GetLocationMode(locationGuid), ct, notFoundIsExpected: true, subject: subject);
                 if (mode != null)
                 {
                     await _settingsPersister.PersistLocationModeAsync(mode, location.Id, ct);
                     _syncRunTally?.AddConfigArea();
                 }
 
-                Entities.LocationModeSettingsResponse? modeSettings = await FetchForSyncAsync("location mode settings", () => session.GetLocationModeSettings(locationGuid), ct, notFoundIsExpected: true, subject: location.Name);
+                Entities.LocationModeSettingsResponse? modeSettings = await FetchForSyncAsync("location mode settings", () => session.GetLocationModeSettings(locationGuid), ct, notFoundIsExpected: true, subject: subject);
                 if (modeSettings != null)
                 {
                     await _settingsPersister.PersistLocationModeSettingsAsync(modeSettings, location.Id, ct);
                     _syncRunTally?.AddConfigArea();
                 }
 
-                Entities.LocationModeSharingResponse? sharing = await FetchForSyncAsync("location mode sharing", () => session.GetLocationModeSharing(locationGuid), ct, notFoundIsExpected: true, subject: location.Name);
+                Entities.LocationModeSharingResponse? sharing = await FetchForSyncAsync("location mode sharing", () => session.GetLocationModeSharing(locationGuid), ct, notFoundIsExpected: true, subject: subject);
                 if (sharing != null)
                 {
                     await _settingsPersister.PersistLocationModeSharingAsync(sharing, location.Id, ct);
@@ -1023,7 +1032,7 @@ namespace VideoForensics.Providers.Ring.Services
                 }
 
                 // A 404 means the location has no alarm monitoring account; that is expected, not a fault.
-                Entities.AccountMonitoringStatusResponse? monitoring = await FetchForSyncAsync("account monitoring status", () => session.GetAccountMonitoringStatus(locationGuid, ct), ct, notFoundIsExpected: true, subject: location.Name);
+                Entities.AccountMonitoringStatusResponse? monitoring = await FetchForSyncAsync("account monitoring status", () => session.GetAccountMonitoringStatus(locationGuid, ct), ct, notFoundIsExpected: true, subject: subject);
                 if (monitoring != null)
                 {
                     await _settingsPersister.PersistAccountMonitoringStatusAsync(monitoring, location.Id, ct);
@@ -1079,6 +1088,34 @@ namespace VideoForensics.Providers.Ring.Services
         }
 
         /// <summary>
+        /// Looks up the account's display name (the Ring login stored on its user) for log context. Returns a generic label when
+        /// the repositories are absent or the lookup fails, so logging never breaks a sync. Cancellation is rethrown.
+        /// </summary>
+        private async Task<string> ResolveAccountNameAsync(Guid providerAccountId, CancellationToken ct)
+        {
+            if (_providerAccountRepository == null || _userRepository == null)
+            {
+                return FallbackAccountName;
+            }
+
+            try
+            {
+                VideoForensics.Data.Common.Entities.ProviderAccount? account = await _providerAccountRepository.GetAsync(providerAccountId, ct);
+                VideoForensics.Data.Common.Entities.User? user = account == null ? null : await _userRepository.GetAsync(account.UserId, ct);
+                return string.IsNullOrWhiteSpace(user?.DisplayName) ? FallbackAccountName : user.DisplayName;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogDebug("Ring account name lookup failed ({ErrorType}): {Message}", ex.GetType().Name, ex.Message);
+                return FallbackAccountName;
+            }
+        }
+
+        /// <summary>
         /// Runs one settings fetch and returns null on failure. A 404 is logged at information level when
         /// <paramref name="notFoundIsExpected"/> is set (the location has no such data), otherwise as a warning.
         /// Cancellation is rethrown. Only the settings area is logged, never an account or session identifier.
@@ -1092,6 +1129,13 @@ namespace VideoForensics.Providers.Ring.Services
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 throw;
+            }
+            catch (UnexpectedOutcomeException ex) when (notFoundIsExpected && ex.ReturnedStatusCode == System.Net.HttpStatusCode.Forbidden)
+            {
+                // 403 on these optional endpoints means the account has no access to the location's modes or monitoring (for
+                // example a shared user). It is a permission answer, not a fault, so it is a warning and the sync moves on.
+                _logger.LogWarning("Ring {Area} not permitted for {Subject} (Forbidden); skipped", area, subject ?? "this location");
+                return null;
             }
             catch (DeviceUnknownException) when (notFoundIsExpected)
             {
