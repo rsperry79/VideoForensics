@@ -212,6 +212,11 @@ namespace VideoForensics.Data.Core.Services
             return await _downloadEventRepository.GetByProviderEventIdAsync(deviceId, providerEventId, ct);
         }
 
+        public async Task<Event?> GetEventAsync(Guid deviceId, string providerEventId, CancellationToken ct)
+        {
+            return await _eventRepository.GetByProviderEventIdAsync(deviceId, providerEventId, ct);
+        }
+
         public async Task<string?> GetDownloadedMediaPathAsync(Guid deviceId, string providerEventId, CancellationToken ct)
         {
             DownloadEvent? downloadEvent = await _downloadEventRepository.GetByProviderEventIdAsync(deviceId, providerEventId, ct);

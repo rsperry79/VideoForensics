@@ -22,6 +22,15 @@ namespace VideoForensics.Data.Core.Contracts
         Task<DownloadEvent?> GetDownloadEventAsync(Guid deviceId, string providerEventId, CancellationToken ct);
 
         /// <summary>
+        /// Gets the stored Events row for a device/provider event ID, or null when there is none. Callers use it to skip a
+        /// re-upsert of an event whose stored hashes already match. Default: none, so a client without the lookup always upserts.
+        /// </summary>
+        Task<Event?> GetEventAsync(Guid deviceId, string providerEventId, CancellationToken ct)
+        {
+            return Task.FromResult<Event?>(null);
+        }
+
+        /// <summary>
         /// Gets the stored path of the video already downloaded for an event, or null when there is none. Callers use this
         /// instead of recomputing the file name, because the name can change after the download (a detection type is added,
         /// or the file is renamed).
