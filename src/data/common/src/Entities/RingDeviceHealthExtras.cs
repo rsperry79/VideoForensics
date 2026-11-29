@@ -108,6 +108,45 @@ namespace VideoForensics.Data.Common.Entities
         /// <summary>Ring doorbot-health device_health.battery_voltage_2 (second battery). Null in every sample: string is a guess.</summary>
         public string? BatteryVoltage2 { get; set; }
 
+        /// <summary>Ring health.channel (Wi-Fi channel, sent as a string).</summary>
+        public string? Channel { get; set; }
+
+        /// <summary>Ring health.egress_tx_rate (sent as a numeric string).</summary>
+        public decimal? EgressTxRate { get; set; }
+
+        /// <summary>Ring health.egress_tx_rate_category.</summary>
+        public string? EgressTxRateCategory { get; set; }
+
+        /// <summary>Ring health.fast_ping_hop1_score (sent as a numeric string).</summary>
+        public decimal? FastPingHop1Score { get; set; }
+
+        /// <summary>Ring health.tx_rate.</summary>
+        public int? TxRate { get; set; }
+
+        /// <summary>Ring health.current_bandwidth_category.</summary>
+        public string? CurrentBandwidthCategory { get; set; }
+
+        /// <summary>Ring health.pref_run_mode.</summary>
+        public string? PrefRunMode { get; set; }
+
+        /// <summary>Ring health.run_mode.</summary>
+        public string? RunMode { get; set; }
+
+        /// <summary>Ring health.ac_power.</summary>
+        public int? AcPower { get; set; }
+
+        /// <summary>Ring health.battery_save.</summary>
+        public bool? BatterySave { get; set; }
+
+        /// <summary>Ring health.encryption_group_error.</summary>
+        public int? EncryptionGroupError { get; set; }
+
+        /// <summary>Ring health.iperf_tcp_throughput (sent as text with a unit, e.g. "40398 Kbps").</summary>
+        public string? IperfTcpThroughput { get; set; }
+
+        /// <summary>Ring chime health.night_light_state.</summary>
+        public bool? NightLightState { get; set; }
+
         /// <summary>UTC time this row was written by a sync (not a Ring value).</summary>
         public DateTime UpdatedAtUtc { get; set; }
     }
