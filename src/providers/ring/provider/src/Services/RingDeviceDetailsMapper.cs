@@ -218,7 +218,7 @@ namespace VideoForensics.Providers.Ring.Services
                 OwnerEmail: s.Owner?.Email,
                 MotionSnoozePresets: st?.MotionSnoozePresets?.ToList(),
                 LiveViewPresets: st?.LiveViewPresets?.ToList(),
-                AdvancedMotionZones: st?.AdvancedMotionZones == null ? null : ToZoneDetails(st.AdvancedMotionZones),
+                AdvancedMotionZones: st == null || (st.AdvancedMotionZones == null && st.HybridMotionZones == null) ? null : ToZoneDetails(st.AdvancedMotionZones, st.HybridMotionZones),
                 RingRingId: s.RingId,
                 BatteryLife2: s.BatteryLife2?.ToString(CultureInfo.InvariantCulture),
                 BatteryVoltage: s.BatteryVoltage,
@@ -303,6 +303,7 @@ namespace VideoForensics.Providers.Ring.Services
                     Id = Guid.NewGuid(),
                     DeviceId = deviceId,
                     ZoneKey = z.ZoneKey,
+                    Source = z.Source,
                     Name = z.Name,
                     State = z.State,
                     Vertices = z.Vertices
@@ -746,15 +747,34 @@ namespace VideoForensics.Providers.Ring.Services
             return result;
         }
 
+        /// <summary>Advanced zones plus the stickup cam's hybrid zones (same shape, stored in the same table under Source "hybrid").</summary>
+        private static IReadOnlyList<AdvancedMotionZoneDetail> ToZoneDetails(AdvancedMotionZones? advanced, AdvancedMotionZones? hybrid)
+        {
+            var result = new List<AdvancedMotionZoneDetail>();
+            if (advanced != null)
+            {
+                result.AddRange(ToZoneDetails(advanced));
+            }
+
+            if (hybrid != null)
+            {
+                AddZone(result, "zone1", hybrid.Zone1, "hybrid");
+                AddZone(result, "zone2", hybrid.Zone2, "hybrid");
+                AddZone(result, "zone3", hybrid.Zone3, "hybrid");
+            }
+
+            return result;
+        }
+
         /// <summary>Adds a zone with its present vertices only; an absent vertex is skipped, not stored as 0,0.</summary>
-        private static void AddZone(List<AdvancedMotionZoneDetail> result, string zoneKey, Zone? zone)
+        private static void AddZone(List<AdvancedMotionZoneDetail> result, string zoneKey, Zone? zone, string source = "advanced")
         {
             if (zone == null)
             {
                 return;
             }
 
-            result.Add(new AdvancedMotionZoneDetail(zoneKey, zone.Name, ToInt(zone.State), PresentVertices(zone)));
+            result.Add(new AdvancedMotionZoneDetail(zoneKey, zone.Name, ToInt(zone.State), PresentVertices(zone), source));
         }
 
         /// <summary>Maps ignore_zones (zone1..zone4) with the same present-vertex rule as advanced zones. Null when Ring sent no ignore_zones object.</summary>
