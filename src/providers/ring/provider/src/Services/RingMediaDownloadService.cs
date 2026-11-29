@@ -751,7 +751,7 @@ namespace VideoForensics.Providers.Ring.Services
                                     _ = await _metadataTagger.TagEventIdAsync(fileName, eventDbId, rateLimitCts.Token);
                                 }
 
-                                if (sha256Hash != null)
+                                if (sha256Hash != null && await UnchangedStoredEventAsync(deviceGuid, eventIdStr, sha256Hash, @event, rateLimitCts.Token) is null)
                                 {
                                     await existingEventUpsertGate.WaitAsync(rateLimitCts.Token);
                                     try
@@ -1564,7 +1564,10 @@ namespace VideoForensics.Providers.Ring.Services
                 await _dataClient.RekeyLinkedEventAsync(linkedRow.Id, eventIdStr, ct);
             }
 
-            Guid eventDbId = await UpsertEventRecordAsync(deviceGuid, cameraName, eventIdStr, eventType, eventOccurredAtUtc,
+            // Why: on each sync every known event is seen again. When the stored row already holds this payload, the write
+            // gate is left alone and the stored id stands in for the upsert's result.
+            Event? unchanged = await UnchangedStoredEventAsync(deviceGuid, eventIdStr, sha256Hash: null, @event, ct);
+            Guid eventDbId = unchanged?.Id ?? await UpsertEventRecordAsync(deviceGuid, cameraName, eventIdStr, eventType, eventOccurredAtUtc,
                 @event.SnapshotUrl, downloadedAtUtc: null, hash: null, ct, apiResponse: @event);
             if (eventDbId != Guid.Empty)
             {
@@ -1600,6 +1603,38 @@ namespace VideoForensics.Providers.Ring.Services
             {
                 _logger.LogError("Failed to link doorbot event to its Events row ({ExceptionType}): {Message}", ex.GetType().Name, ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Returns the stored Events row when it already holds this API payload (and, for a downloaded file, the same file hash),
+        /// so the caller can skip the re-upsert. Returns null when the row is missing or any stored value differs.
+        /// </summary>
+        /// <remarks>
+        /// Why: the upsert runs through the single write gate, and a sync re-upserts every known event. Comparing the stored
+        /// hashes first keeps those re-upserts off the gate when nothing changed. The download-status fields are kept by the
+        /// upsert anyway, so a discovery-only check compares just the payload hash.
+        /// </remarks>
+        private async Task<Event?> UnchangedStoredEventAsync(Guid deviceGuid, string providerEventId, string? sha256Hash, object apiResponse, CancellationToken ct)
+        {
+            Event? stored = await _dataClient.GetEventAsync(deviceGuid, providerEventId, ct);
+            if (stored is null)
+            {
+                return null;
+            }
+
+            string apiHash = SerializeEventMetadata(apiResponse).Hash;
+            if (!string.Equals(stored.ApiSourceHash, apiHash, StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            if (sha256Hash is not null
+                && (stored.DownloadedAtUtc is null || !string.Equals(stored.EventIntegrityHash, sha256Hash, StringComparison.Ordinal)))
+            {
+                return null;
+            }
+
+            return stored;
         }
 
         private async Task<Guid> UpsertEventRecordAsync(Guid deviceGuid, string deviceName, string providerEventId, string eventType,

@@ -1271,6 +1271,62 @@ namespace VideoForensics.Providers.Ring.Tests.Services
             }
         }
 
+        [Fact]
+        public async Task DownloadVideosAsync_EventsAlreadyOnDiskAndStoredUnchanged_SkipsTheUpserts()
+        {
+            string outputPath = CreateTempOutputDirectory();
+            try
+            {
+                const int eventCount = 4;
+                var store = new System.Collections.Concurrent.ConcurrentDictionary<string, Data.Common.Entities.Event>();
+                RingMediaDownloadService firstRun = await CreateMultiEventDownloadServiceAsync(eventCount, upsertTracker: null, store);
+                _ = await firstRun.DownloadVideosAsync(DownloadDeviceId, outputPath, DownloadStart(), DownloadEnd());
+                Assert.Equal(eventCount, Directory.GetFiles(outputPath, "*.mp4").Length);
+                Assert.Equal(eventCount, store.Count);
+
+                // The second run sees the same API answers and the same files, so every stored row already matches.
+                var tracker = new UpsertConcurrencyTracker();
+                RingMediaDownloadService secondRun = await CreateMultiEventDownloadServiceAsync(eventCount, tracker, store);
+                _ = await secondRun.DownloadVideosAsync(DownloadDeviceId, outputPath, DownloadStart(), DownloadEnd());
+
+                Assert.Equal(0, tracker.Total);
+            }
+            finally
+            {
+                DeleteOutputDirectory(outputPath);
+            }
+        }
+
+        [Fact]
+        public async Task DownloadVideosAsync_EventsAlreadyOnDiskButStoredHashDiffers_StillUpserts()
+        {
+            string outputPath = CreateTempOutputDirectory();
+            try
+            {
+                const int eventCount = 4;
+                var store = new System.Collections.Concurrent.ConcurrentDictionary<string, Data.Common.Entities.Event>();
+                RingMediaDownloadService firstRun = await CreateMultiEventDownloadServiceAsync(eventCount, upsertTracker: null, store);
+                _ = await firstRun.DownloadVideosAsync(DownloadDeviceId, outputPath, DownloadStart(), DownloadEnd());
+
+                // A stored row whose API hash no longer matches what Ring sends now must be refreshed.
+                foreach (Data.Common.Entities.Event stored in store.Values)
+                {
+                    stored.ApiSourceHash = "stale";
+                }
+
+                var tracker = new UpsertConcurrencyTracker();
+                RingMediaDownloadService secondRun = await CreateMultiEventDownloadServiceAsync(eventCount, tracker, store);
+                _ = await secondRun.DownloadVideosAsync(DownloadDeviceId, outputPath, DownloadStart(), DownloadEnd());
+
+                // Discovery and the existing-file check each upsert once per event, so the refresh is at least one per event.
+                Assert.True(tracker.Total >= eventCount, $"expected at least {eventCount} upserts, saw {tracker.Total}");
+            }
+            finally
+            {
+                DeleteOutputDirectory(outputPath);
+            }
+        }
+
         /// <summary>Counts UpsertEventAsync calls and the most that were in flight at once.</summary>
         private sealed class UpsertConcurrencyTracker
         {
@@ -1298,7 +1354,8 @@ namespace VideoForensics.Providers.Ring.Tests.Services
         }
 
         /// <summary>Like <see cref="CreateAuthenticatedDownloadServiceAsync"/>, but the session serves <paramref name="eventCount"/> events, each with its own ding id.</summary>
-        private static async Task<RingMediaDownloadService> CreateMultiEventDownloadServiceAsync(int eventCount, UpsertConcurrencyTracker? upsertTracker)
+        private static async Task<RingMediaDownloadService> CreateMultiEventDownloadServiceAsync(int eventCount, UpsertConcurrencyTracker? upsertTracker,
+            System.Collections.Concurrent.ConcurrentDictionary<string, Data.Common.Entities.Event>? eventStore = null)
         {
             var events = Enumerable.Range(0, eventCount)
                 .Select(i => $$$"""{"id":{{{1000 + i}}},"created_at":"{{{EventCreatedAtUtc.AddSeconds(i * 10):O}}}","answered":false,"events":[],"kind":"motion","favorite":false,"snapshot_url":"","recording":{"status":"ready"},"duration":41,"doorbot":{"id":86401464,"description":"Front Door","type":"doorbell_graham_cracker"}}""");
@@ -1332,14 +1389,29 @@ namespace VideoForensics.Providers.Ring.Tests.Services
             _ = dataClient.Setup(d => d.GetDingIdCandidatesAsync(86401464, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Enumerable.Range(0, eventCount).Select(i => (1000 + i).ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray());
 
-            if (upsertTracker is not null)
+            if (eventStore is not null)
+            {
+                // Stands in for the Events table: the first run's upserts fill it, and the second run's lookups read it.
+                _ = dataClient.Setup(d => d.GetEventAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                    .ReturnsAsync((Guid _, string providerEventId, CancellationToken _) => eventStore.GetValueOrDefault(providerEventId));
+            }
+
+            if (upsertTracker is not null || eventStore is not null)
             {
                 _ = dataClient.Setup(d => d.UpsertEventAsync(
                         It.IsAny<Data.Common.Entities.Event>(), It.IsAny<CancellationToken>(), It.IsAny<Data.Common.Entities.EventDetection?>(),
                         It.IsAny<List<Data.Common.Entities.EventDetectionZone>?>(), It.IsAny<List<Data.Common.Entities.EventSecurityAlert>?>(),
                         It.IsAny<List<Data.Common.Entities.EventDetectedPerson>?>(), It.IsAny<List<Data.Common.Entities.EventDetectionTypeOccurrence>?>()))
                     .Returns((Data.Common.Entities.Event evt, CancellationToken _, Data.Common.Entities.EventDetection? _, List<Data.Common.Entities.EventDetectionZone>? _,
-                        List<Data.Common.Entities.EventSecurityAlert>? _, List<Data.Common.Entities.EventDetectedPerson>? _, List<Data.Common.Entities.EventDetectionTypeOccurrence>? _) => upsertTracker.RunAsync(evt));
+                        List<Data.Common.Entities.EventSecurityAlert>? _, List<Data.Common.Entities.EventDetectedPerson>? _, List<Data.Common.Entities.EventDetectionTypeOccurrence>? _) =>
+                    {
+                        if (eventStore is not null)
+                        {
+                            eventStore[evt.ProviderEventId] = evt;
+                        }
+
+                        return upsertTracker is not null ? upsertTracker.RunAsync(evt) : Task.FromResult(evt);
+                    });
             }
 
             var service = new RingMediaDownloadService(new RecordingLogger(), sessionProvider.Object, dataClient.Object, new Mock<IMediaMetadataTagger>().Object);
