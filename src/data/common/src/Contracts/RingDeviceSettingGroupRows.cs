@@ -21,5 +21,7 @@ namespace VideoForensics.Data.Common.Contracts
         RingDeviceVodSettings? Vod,
         IReadOnlyList<RingDeviceMotionSnoozeProfile>? MotionSnoozeProfiles,
         IReadOnlyList<RingDeviceCvThresholdOverrideVersion>? CvThresholdVersions,
-        IReadOnlyList<RingDeviceCvThresholdOverrideValue>? CvThresholdValues);
+        IReadOnlyList<RingDeviceCvThresholdOverrideValue>? CvThresholdValues,
+        RingDeviceEventSettings? Event = null,
+        RingDeviceFloodlightSettings? Floodlight = null);
 }

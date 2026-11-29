@@ -316,7 +316,32 @@ namespace VideoForensics.Providers.Ring.Services
             var versions = new List<RingDeviceCvThresholdOverrideVersion>();
             var values = new List<RingDeviceCvThresholdOverrideValue>();
             ParseThresholds(f, notes, versions, values);
-            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values);
+            var eventSettings = new RingDeviceEventSettings
+            {
+                AlarmBatteryPoweredDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "alarm", "battery_powered_duration_s"),
+                AlarmLinePoweredDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "alarm", "line_powered_duration_s"),
+                DingBatteryPoweredDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "ding", "battery_powered_duration_s"),
+                DingLinePoweredDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "ding", "line_powered_duration_s"),
+                KeyAccessMaxDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "key_access", "max_duration_s"),
+                MotionBatteryPoweredMaxDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "motion", "battery_powered_max_duration_s"),
+                MotionLinePoweredMaxDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "motion", "line_powered_max_duration_s"),
+                MotionMinDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "motion", "min_duration_s"),
+                OnDemandLinkedBatteryPoweredDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "on_demand_linked", "battery_powered_duration_s"),
+                OnDemandLinkedLinePoweredDurationS = RingDeviceSettingsParser.Int(f, notes, "event_settings", "on_demand_linked", "line_powered_duration_s")
+            };
+
+            var floodlight = new RingDeviceFloodlightSettings
+            {
+                AdaptiveLightsBrightnessEnabled = RingDeviceSettingsParser.Bool(f, notes, "floodlight_settings", "adaptive_lights_brightness_enabled"),
+                AlwaysOn = RingDeviceSettingsParser.Bool(f, notes, "floodlight_settings", "always_on"),
+                Duration = RingDeviceSettingsParser.Int(f, notes, "floodlight_settings", "duration"),
+                EnableRelay = RingDeviceSettingsParser.Bool(f, notes, "floodlight_settings", "enable_relay"),
+                Priority = RingDeviceSettingsParser.Int(f, notes, "floodlight_settings", "priority"),
+                ScheduledEndTime = RingDeviceSettingsParser.Text(f, notes, "floodlight_settings", "scheduled_end_time"),
+                ScheduledStartTime = RingDeviceSettingsParser.Text(f, notes, "floodlight_settings", "scheduled_start_time")
+            };
+
+            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight);
         }
 
         private static List<RingDeviceMotionSnoozeProfile> ParseSnooze(IReadOnlyDictionary<string, JsonElement> f, List<string> notes)

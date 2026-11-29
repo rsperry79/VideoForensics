@@ -476,6 +476,26 @@ namespace VideoForensics.Data.Database.Repositories
                 _ = db.RingDeviceSnapshotSettings.Add(row);
             }
 
+            if (g.Event != null)
+            {
+                db.RingDeviceEventSettings.RemoveRange(await db.RingDeviceEventSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceEventSettings row = g.Event;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceEventSettings.Add(row);
+            }
+
+            if (g.Floodlight != null)
+            {
+                db.RingDeviceFloodlightSettings.RemoveRange(await db.RingDeviceFloodlightSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceFloodlightSettings row = g.Floodlight;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceFloodlightSettings.Add(row);
+            }
+
             if (g.Stream != null)
             {
                 db.RingDeviceStreamSettings.RemoveRange(await db.RingDeviceStreamSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));

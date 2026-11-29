@@ -382,6 +382,8 @@ namespace VideoForensics.Data.Database.DbContext
         public DbSet<RingDeviceBackendSettings> RingDeviceBackendSettings { get; set; }
         public DbSet<RingDeviceClientDeviceSettings> RingDeviceClientDeviceSettings { get; set; }
         public DbSet<RingDeviceCvSettings> RingDeviceCvSettings { get; set; }
+        public DbSet<RingDeviceEventSettings> RingDeviceEventSettings { get; set; }
+        public DbSet<RingDeviceFloodlightSettings> RingDeviceFloodlightSettings { get; set; }
         public DbSet<RingDeviceGeneralSettings> RingDeviceGeneralSettings { get; set; }
         public DbSet<RingDeviceMiscSettings> RingDeviceMiscSettings { get; set; }
         public DbSet<RingDeviceMotionSettings> RingDeviceMotionSettings { get; set; }

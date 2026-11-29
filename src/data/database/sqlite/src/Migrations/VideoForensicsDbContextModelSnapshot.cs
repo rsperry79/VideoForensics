@@ -5114,6 +5114,56 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.ToTable("RingDeviceDetails");
                 });
 
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceEventSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("AlarmBatteryPoweredDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AlarmLinePoweredDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("DingBatteryPoweredDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("DingLinePoweredDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("KeyAccessMaxDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MotionBatteryPoweredMaxDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MotionLinePoweredMaxDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MotionMinDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("OnDemandLinkedBatteryPoweredDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("OnDemandLinkedLinePoweredDurationS")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("RingDeviceEventSettings");
+                });
+
             modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFeatureReason", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5216,6 +5266,47 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .IsUnique();
 
                     b.ToTable("RingDeviceFeatureStates");
+                });
+
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFloodlightSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("AdaptiveLightsBrightnessEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("AlwaysOn")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Duration")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EnableRelay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Priority")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ScheduledEndTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ScheduledStartTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("RingDeviceFloodlightSettings");
                 });
 
             modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceGeneralSettings", b =>
@@ -8452,11 +8543,29 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceEventSettings", b =>
+                {
+                    b.HasOne("VideoForensics.Data.Common.Entities.Device", null)
+                        .WithOne()
+                        .HasForeignKey("VideoForensics.Data.Common.Entities.RingDeviceEventSettings", "DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFeatureReason", b =>
                 {
                     b.HasOne("VideoForensics.Data.Common.Entities.RingDeviceFeatureState", null)
                         .WithMany("Reasons")
                         .HasForeignKey("FeatureStateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFloodlightSettings", b =>
+                {
+                    b.HasOne("VideoForensics.Data.Common.Entities.Device", null)
+                        .WithOne()
+                        .HasForeignKey("VideoForensics.Data.Common.Entities.RingDeviceFloodlightSettings", "DeviceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
