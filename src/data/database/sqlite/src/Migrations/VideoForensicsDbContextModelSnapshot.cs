@@ -5863,9 +5863,8 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("EnableRichNotifications")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("EncryptionEligibilityMode")
-                        .HasMaxLength(64)
-                        .HasColumnType("TEXT");
+                    b.Property<int?>("EncryptionEligibilityMode")
+                        .HasColumnType("INTEGER");
 
                     b.Property<bool?>("EncryptionEnabled")
                         .HasColumnType("INTEGER");

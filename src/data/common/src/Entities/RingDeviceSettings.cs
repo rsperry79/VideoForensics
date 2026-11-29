@@ -76,10 +76,10 @@ namespace VideoForensics.Data.Common.Entities
         public int? EncryptionMethod { get; set; }
 
         /// <summary>
-        /// settings.video_settings.encryption_eligibility_mode. Null in every captured sample, so the text type is a GUESS. Confirm against a real capture
+        /// settings.video_settings.encryption_eligibility_mode (int; sample value 6).
         /// before relying on the column type.
         /// </summary>
-        public string? EncryptionEligibilityMode { get; set; }
+        public int? EncryptionEligibilityMode { get; set; }
 
         /// <summary>settings.video_settings.recording_24x7_mode.</summary>
         public int? Recording24x7Mode { get; set; }
