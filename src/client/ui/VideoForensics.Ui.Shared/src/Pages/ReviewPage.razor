@@ -42,7 +42,7 @@ else
         <ReviewPopupHost>
             <ReviewSidebarControls State="State" DeviceNames="_deviceNames" Devices="_visibleIds" />
             <ReviewEventFilter State="State" />
-            <ReviewFilterPanel State="State" AllDeviceIds="_deviceIds" Ownership="_ownership" Devices="_visibleIds" DeviceNames="_deviceNames" />
+            <ReviewFilterPanel State="State" AllDeviceIds="_deviceIds" Ownership="_ownership" Devices="_visibleIds" DeviceNames="_deviceNames" OptionNames="_cameraNames" />
             <ReviewCaseSection State="State" Devices="_visibleIds" />
             <ReviewActionsPanel State="State" />
         </ReviewPopupHost>
@@ -92,6 +92,9 @@ else
     private IReadOnlyList<Guid> _deviceIds = [];
     private IReadOnlyDictionary<Guid, string> _deviceNames = new Dictionary<Guid, string>();
 
+    // The bare camera names, for the camera selector's list. A camera with no name keeps its "Device <id>" label.
+    private IReadOnlyDictionary<Guid, string> _cameraNames = new Dictionary<Guid, string>();
+
     // Accounts and device ownership, from the same service the scope rail uses. Null when the load failed,
     // in which case every camera stays visible.
     private DeviceOwnershipSnapshot? _ownership;
@@ -124,6 +127,10 @@ else
             _deviceNames = devices.ToDictionary(
                 device => device.Id,
                 device => DeviceLabel.For(device.Name, device.ProviderDeviceId));
+
+            _cameraNames = devices.ToDictionary(
+                device => device.Id,
+                device => string.IsNullOrWhiteSpace(device.Name) ? DeviceLabel.For(device.Name, device.ProviderDeviceId) : device.Name);
 
             await LoadOwnershipAsync(devices);
 

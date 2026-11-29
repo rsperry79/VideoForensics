@@ -29,7 +29,7 @@
             {
                 <div class="form-check form-switch">
                     <input class="form-check-input" type="checkbox" role="switch" id="@CameraInputId(id)" data-testid="@CameraTestId(id)" checked="@_pending.Contains(id)" disabled="@(!_pending.Contains(id) && _pending.Count >= CameraSync.MaxTiles)" @onchange="args => OnCameraChanged(id, args)" />
-                    <label class="form-check-label" for="@CameraInputId(id)">@DeviceNames.GetValueOrDefault(id, id.ToString("D"))</label>
+                    <label class="form-check-label" for="@CameraInputId(id)">@OptionLabel(id)</label>
                 </div>
             }
 
@@ -62,6 +62,17 @@
     /// <summary>Display name for each camera id.</summary>
     [Parameter]
     public IReadOnlyDictionary<Guid, string> DeviceNames { get; set; } = new Dictionary<Guid, string>();
+
+    /// <summary>Optional names for the popup's list, such as the bare camera name. A camera missing here falls back to <see cref="DeviceNames"/>.</summary>
+    [Parameter]
+    public IReadOnlyDictionary<Guid, string>? OptionNames { get; set; }
+
+    private string OptionLabel(Guid id)
+    {
+        return OptionNames is not null && OptionNames.TryGetValue(id, out string? name)
+            ? name
+            : DeviceNames.GetValueOrDefault(id, id.ToString("D"));
+    }
 
     /// <summary>Cameras only (the default) or every kind of device. It sets the wording: "cameras" or "devices".</summary>
     [Parameter]

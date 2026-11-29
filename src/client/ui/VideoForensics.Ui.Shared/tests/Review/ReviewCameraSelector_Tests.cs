@@ -21,6 +21,27 @@ public class ReviewCameraSelector_Tests : ReviewTestContext
             .Add(p => p.DeviceNames, Devices.ToDictionary(d => d.Id, NameOf)));
     }
 
+    [Fact]
+    public void ReviewCameraSelector_OptionNamesGiven_PopupListsThemInsteadOfTheDeviceNames()
+    {
+        // Arrange
+        AddDevices(2);
+        SelectOnly(0, 1);
+        IRenderedComponent<ReviewCameraSelector> cut = Render<ReviewCameraSelector>(parameters => parameters
+            .Add(p => p.State, ReviewState)
+            .Add(p => p.Devices, Devices.Select(d => d.Id).ToList())
+            .Add(p => p.DeviceNames, Devices.ToDictionary(d => d.Id, NameOf))
+            .Add(p => p.OptionNames, Devices.ToDictionary(d => d.Id, d => d.Name)));
+
+        // Act
+        cut.Find("[data-testid='review-camera-button']").Click();
+
+        // Assert
+        string[] labels = cut.FindAll(".review-popup label.form-check-label").Select(l => l.TextContent.Trim()).ToArray();
+        Assert.Contains(Devices[0].Name, labels);
+        Assert.DoesNotContain(labels, label => label.Contains("(ID", StringComparison.Ordinal));
+    }
+
     private void SelectOnly(params int[] deviceIndexes)
     {
         ReviewState.SetCameras(deviceIndexes.Select(i => Devices[i].Id));
