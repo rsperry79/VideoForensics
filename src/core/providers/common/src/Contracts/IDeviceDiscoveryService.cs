@@ -153,7 +153,7 @@ namespace VideoForensics.Core.Providers.Common.Contracts
     public sealed record DetectionThresholdDetail(string DetectionType, double Threshold);
 
     /// <summary>An advanced motion zone (zone1..zone3) as Ring reports it. Vertices are listed in Ring order.</summary>
-    public sealed record AdvancedMotionZoneDetail(string ZoneKey, string? Name, int? State, IReadOnlyList<AdvancedMotionZoneVertexDetail> Vertices);
+    public sealed record AdvancedMotionZoneDetail(string ZoneKey, string? Name, int? State, IReadOnlyList<AdvancedMotionZoneVertexDetail> Vertices, string Source = "advanced");
 
     /// <summary>One zone vertex. Position is Ring's 1-based vertex number (vertex1..vertex8).</summary>
     public sealed record AdvancedMotionZoneVertexDetail(int Position, double? X, double? Y);

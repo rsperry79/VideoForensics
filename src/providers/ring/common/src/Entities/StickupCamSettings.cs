@@ -53,6 +53,10 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public bool? AdvancedMotionDetectionEnabled { get; set; }
 
+        [JsonPropertyName("hybrid_motion_zones")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public AdvancedMotionZones HybridMotionZones { get; set; }
+
         [JsonPropertyName("advanced_motion_zones")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public AdvancedMotionZones AdvancedMotionZones { get; set; }
