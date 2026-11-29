@@ -1245,6 +1245,108 @@ namespace VideoForensics.Providers.Ring.Tests.Services
             }
         }
 
+        [Fact]
+        public async Task DownloadVideosAsync_ManyEventsAlreadyOnDisk_LimitsConcurrentEventUpserts()
+        {
+            string outputPath = CreateTempOutputDirectory();
+            try
+            {
+                // First run downloads every file, so the second run finds them all on disk and re-records each event.
+                const int eventCount = 8;
+                RingMediaDownloadService firstRun = await CreateMultiEventDownloadServiceAsync(eventCount, upsertTracker: null);
+                _ = await firstRun.DownloadVideosAsync(DownloadDeviceId, outputPath, DownloadStart(), DownloadEnd());
+                Assert.Equal(eventCount, Directory.GetFiles(outputPath, "*.mp4").Length);
+
+                var tracker = new UpsertConcurrencyTracker();
+                RingMediaDownloadService secondRun = await CreateMultiEventDownloadServiceAsync(eventCount, tracker);
+                _ = await secondRun.DownloadVideosAsync(DownloadDeviceId, outputPath, DownloadStart(), DownloadEnd());
+
+                // Every event is still re-recorded, but never more than the limit at once, so the single write gate is not flooded.
+                Assert.True(tracker.Total >= eventCount, $"expected at least {eventCount} upserts, saw {tracker.Total}");
+                Assert.True(tracker.Peak <= 2, $"expected at most 2 concurrent upserts, saw {tracker.Peak}");
+            }
+            finally
+            {
+                DeleteOutputDirectory(outputPath);
+            }
+        }
+
+        /// <summary>Counts UpsertEventAsync calls and the most that were in flight at once.</summary>
+        private sealed class UpsertConcurrencyTracker
+        {
+            private int _inFlight;
+            private int _peak;
+            private int _total;
+
+            public int Peak => Volatile.Read(ref _peak);
+
+            public int Total => Volatile.Read(ref _total);
+
+            public async Task<Data.Common.Entities.Event> RunAsync(Data.Common.Entities.Event evt)
+            {
+                int now = Interlocked.Increment(ref _inFlight);
+                _ = Interlocked.Increment(ref _total);
+                int seen;
+                while (now > (seen = Volatile.Read(ref _peak)) && Interlocked.CompareExchange(ref _peak, now, seen) != seen)
+                {
+                }
+
+                await Task.Delay(50);
+                _ = Interlocked.Decrement(ref _inFlight);
+                return evt;
+            }
+        }
+
+        /// <summary>Like <see cref="CreateAuthenticatedDownloadServiceAsync"/>, but the session serves <paramref name="eventCount"/> events, each with its own ding id.</summary>
+        private static async Task<RingMediaDownloadService> CreateMultiEventDownloadServiceAsync(int eventCount, UpsertConcurrencyTracker? upsertTracker)
+        {
+            var events = Enumerable.Range(0, eventCount)
+                .Select(i => $$$"""{"id":{{{1000 + i}}},"created_at":"{{{EventCreatedAtUtc.AddSeconds(i * 10):O}}}","answered":false,"events":[],"kind":"motion","favorite":false,"snapshot_url":"","recording":{"status":"ready"},"duration":41,"doorbot":{"id":86401464,"description":"Front Door","type":"doorbell_graham_cracker"}}""");
+            string historyJson = "[" + string.Join(",", events) + "]";
+
+            var session = new Session("user@example.com", "password", new DownloadStubHandler(historyJson), new WritingVideoDownloader());
+            _ = await session.Authenticate();
+
+            var sessionProvider = new Mock<ISessionProvider>();
+            _ = sessionProvider.Setup(sp => sp.GetSession(It.IsAny<Guid>())).Returns(session);
+
+            var dataClient = new Mock<IVideoForensicsDataClient>();
+            RunBatchesInline(dataClient);
+            _ = dataClient.Setup(d => d.EnsureLocationAsync(
+                    It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(),
+                    It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Data.Common.Entities.Location { Id = Guid.NewGuid(), ProviderLocationId = "default", Name = "default" });
+            _ = dataClient.Setup(d => d.EnsureDeviceAsync(
+                    It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<bool?>(),
+                    It.IsAny<CancellationToken>(), It.IsAny<string?>(),
+                    It.IsAny<DeviceDetailFields?>()))
+                .ReturnsAsync(new Data.Common.Entities.Device
+                {
+                    Id = Guid.NewGuid(),
+                    LocationId = Guid.NewGuid(),
+                    ProviderDeviceId = DownloadDeviceId,
+                    Name = "Front Door",
+                    Type = "doorbell",
+                    IsOnline = true
+                });
+            _ = dataClient.Setup(d => d.GetDingIdCandidatesAsync(86401464, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Enumerable.Range(0, eventCount).Select(i => (1000 + i).ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray());
+
+            if (upsertTracker is not null)
+            {
+                _ = dataClient.Setup(d => d.UpsertEventAsync(
+                        It.IsAny<Data.Common.Entities.Event>(), It.IsAny<CancellationToken>(), It.IsAny<Data.Common.Entities.EventDetection?>(),
+                        It.IsAny<List<Data.Common.Entities.EventDetectionZone>?>(), It.IsAny<List<Data.Common.Entities.EventSecurityAlert>?>(),
+                        It.IsAny<List<Data.Common.Entities.EventDetectedPerson>?>(), It.IsAny<List<Data.Common.Entities.EventDetectionTypeOccurrence>?>()))
+                    .Returns((Data.Common.Entities.Event evt, CancellationToken _, Data.Common.Entities.EventDetection? _, List<Data.Common.Entities.EventDetectionZone>? _,
+                        List<Data.Common.Entities.EventSecurityAlert>? _, List<Data.Common.Entities.EventDetectedPerson>? _, List<Data.Common.Entities.EventDetectionTypeOccurrence>? _) => upsertTracker.RunAsync(evt));
+            }
+
+            var service = new RingMediaDownloadService(new RecordingLogger(), sessionProvider.Object, dataClient.Object, new Mock<IMediaMetadataTagger>().Object);
+            service.SetActiveProviderAccountId(Guid.NewGuid());
+            return service;
+        }
+
         private const string DownloadDeviceId = "86401464";
 
         // Fixed for the run so both passes of a test name the file identically (the name embeds the second).
