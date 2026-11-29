@@ -633,6 +633,10 @@ namespace VideoForensics.Providers.Ring.Services
                 // first rate limit" behavior, but without blocking files already in flight.
                 using var rateLimitCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 using var concurrencySemaphore = new SemaphoreSlim(_maxConcurrentFileDownloads, _maxConcurrentFileDownloads);
+                // Events already on disk skip the download semaphore, so every one of them would re-record its event at once
+                // and queue behind the single database write gate. A small gate keeps that burst from timing out other writers.
+                using var existingEventUpsertGate = new SemaphoreSlim(MaxConcurrentExistingEventUpserts, MaxConcurrentExistingEventUpserts);
+
 
                 try
                 {
@@ -749,8 +753,16 @@ namespace VideoForensics.Providers.Ring.Services
 
                                 if (sha256Hash != null)
                                 {
-                                    _ = await UpsertEventRecordAsync(deviceGuid, cameraName, eventIdStr, eventType, eventOccurredAtUtc,
-                                        @event.SnapshotUrl, downloadedAtUtc: DateTime.UtcNow, hash: sha256Hash, rateLimitCts.Token, apiResponse: @event);
+                                    await existingEventUpsertGate.WaitAsync(rateLimitCts.Token);
+                                    try
+                                    {
+                                        _ = await UpsertEventRecordAsync(deviceGuid, cameraName, eventIdStr, eventType, eventOccurredAtUtc,
+                                            @event.SnapshotUrl, downloadedAtUtc: DateTime.UtcNow, hash: sha256Hash, rateLimitCts.Token, apiResponse: @event);
+                                    }
+                                    finally
+                                    {
+                                        _ = existingEventUpsertGate.Release();
+                                    }
                                 }
 
                                 lock (_statusLock)
@@ -1639,6 +1651,9 @@ namespace VideoForensics.Providers.Ring.Services
                 return Guid.Empty;
             }
         }
+
+        /// <summary>How many events already on disk may re-record themselves at the same time.</summary>
+        private const int MaxConcurrentExistingEventUpserts = 2;
 
         public DownloadStatus GetStatus()
         {
