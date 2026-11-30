@@ -22,7 +22,7 @@ namespace VideoForensics.Providers.Ring.Tests.Services
         public void StickupAlerts_StoreInTheHealthRow()
         {
             StickupCamAlerts alerts = JsonSerializer.Deserialize<StickupCamAlerts>(
-                "{\"battery\":\"ok\",\"ota_status\":\"up_to_date\",\"privacy_cover_enabled\":true,\"sidewalk_connection\":\"connected\",\"connection\":\"online\"}")!;
+                "{\"battery\":\"ok\",\"ota_status\":\"up_to_date\",\"privacy_cover_enabled\":true,\"sidewalk_connection\":true,\"connection\":\"online\"}")!;
             var notes = new List<string>();
 
             RingReportedHealth? health = RingDeviceHealthParser.WithAlerts(EmptyHealth(), RingDeviceHealthParser.StickupAlertFields(alerts), notes);
@@ -31,18 +31,18 @@ namespace VideoForensics.Providers.Ring.Tests.Services
             Assert.Equal("ok", health!.Extras.AlertBattery);
             Assert.Equal("up_to_date", health.Extras.AlertOtaStatus);
             Assert.True(health.Extras.AlertPrivacyCoverEnabled);
-            Assert.Equal("connected", health.Extras.AlertSidewalkConnection);
+            Assert.True(health.Extras.AlertSidewalkConnection);
         }
 
         [Fact]
         public void DoorbotAlerts_StoreSidewalkConnectionInTheHealthRow()
         {
-            DoorbotAlerts alerts = JsonSerializer.Deserialize<DoorbotAlerts>("{\"sidewalk_connection\":\"connected\",\"connection\":\"online\"}")!;
+            DoorbotAlerts alerts = JsonSerializer.Deserialize<DoorbotAlerts>("{\"sidewalk_connection\":true,\"connection\":\"online\"}")!;
             var notes = new List<string>();
 
             RingReportedHealth? health = RingDeviceHealthParser.WithAlerts(EmptyHealth(), RingDeviceHealthParser.DoorbotAlertFields(alerts), notes);
 
-            Assert.Equal("connected", health!.Extras.AlertSidewalkConnection);
+            Assert.True(health!.Extras.AlertSidewalkConnection);
         }
 
         [Fact]

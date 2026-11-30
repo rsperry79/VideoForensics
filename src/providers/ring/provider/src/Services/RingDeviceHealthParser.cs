@@ -46,7 +46,7 @@ namespace VideoForensics.Providers.Ring.Services
             x.AlertBattery = RingDeviceSettingsParser.Text(alerts, notes, "battery");
             x.AlertOtaStatus = RingDeviceSettingsParser.Text(alerts, notes, "ota_status");
             x.AlertPrivacyCoverEnabled = RingDeviceSettingsParser.Bool(alerts, notes, "privacy_cover_enabled");
-            x.AlertSidewalkConnection = RingDeviceSettingsParser.Text(alerts, notes, "sidewalk_connection");
+            x.AlertSidewalkConnection = RingDeviceSettingsParser.Bool(alerts, notes, "sidewalk_connection");
             x.AlertRssi = RingDeviceSettingsParser.Dbl(alerts, notes, "rssi");
             return health;
         }

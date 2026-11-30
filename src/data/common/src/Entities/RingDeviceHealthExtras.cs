@@ -58,7 +58,7 @@ namespace VideoForensics.Data.Common.Entities
         public bool? AlertPrivacyCoverEnabled { get; set; }
 
         /// <summary>Ring alerts.sidewalk_connection (stickup cams and doorbots).</summary>
-        public string? AlertSidewalkConnection { get; set; }
+        public bool? AlertSidewalkConnection { get; set; }
 
         /// <summary>Ring health.device_type.</summary>
         public string? DeviceType { get; set; }

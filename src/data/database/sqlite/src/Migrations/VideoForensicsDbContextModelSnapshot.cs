@@ -5600,8 +5600,8 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<double?>("AlertRssi")
                         .HasColumnType("REAL");
 
-                    b.Property<string>("AlertSidewalkConnection")
-                        .HasColumnType("TEXT");
+                    b.Property<bool?>("AlertSidewalkConnection")
+                        .HasColumnType("INTEGER");
 
                     b.Property<long?>("BandwidthLastTime")
                         .HasColumnType("INTEGER");
