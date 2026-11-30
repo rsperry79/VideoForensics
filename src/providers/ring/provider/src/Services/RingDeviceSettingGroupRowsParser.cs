@@ -415,7 +415,37 @@ namespace VideoForensics.Providers.Ring.Services
                 OfflineModuleSecurityFqdn = RingDeviceSettingsParser.Text(f, notes, "sheila_settings", "offline_module", "security_fqdn")
             };
 
-            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila);
+            var hybrid = new RingDeviceHybridMotionSettings
+            {
+                ActiveMotionFilter = RingDeviceSettingsParser.Text(f, notes, "hybrid_motion_zones", "active_motion_filter"),
+                AdvancedMotionZonesEnabled = RingDeviceSettingsParser.Bool(f, notes, "hybrid_motion_zones", "advanced_motion_zones_enabled"),
+                AdvancedMotionZonesType = RingDeviceSettingsParser.Text(f, notes, "hybrid_motion_zones", "advanced_motion_zones_type"),
+                HumanDetectionConfidenceDay = RingDeviceSettingsParser.Dbl(f, notes, "hybrid_motion_zones", "advanced_object_settings", "human_detection_confidence", "day"),
+                HumanDetectionConfidenceNight = RingDeviceSettingsParser.Dbl(f, notes, "hybrid_motion_zones", "advanced_object_settings", "human_detection_confidence", "night"),
+                MotionZoneOverlapDay = RingDeviceSettingsParser.Dbl(f, notes, "hybrid_motion_zones", "advanced_object_settings", "motion_zone_overlap", "day"),
+                MotionZoneOverlapNight = RingDeviceSettingsParser.Dbl(f, notes, "hybrid_motion_zones", "advanced_object_settings", "motion_zone_overlap", "night"),
+                ObjectSizeMaximumDay = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_object_settings", "object_size_maximum", "day"),
+                ObjectSizeMaximumNight = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_object_settings", "object_size_maximum", "night"),
+                ObjectSizeMinimumDay = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_object_settings", "object_size_minimum", "day"),
+                ObjectSizeMinimumNight = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_object_settings", "object_size_minimum", "night"),
+                ObjectTimeOverlapDay = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_object_settings", "object_time_overlap", "day"),
+                ObjectTimeOverlapNight = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_object_settings", "object_time_overlap", "night"),
+                AdvancedPirMotionZonesZone1Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_pir_motion_zones", "zone1_sensitivity"),
+                AdvancedPirMotionZonesZone2Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_pir_motion_zones", "zone2_sensitivity"),
+                AdvancedPirMotionZonesZone3Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_pir_motion_zones", "zone3_sensitivity"),
+                AdvancedPirMotionZonesZone4Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_pir_motion_zones", "zone4_sensitivity"),
+                AdvancedPirMotionZonesZone5Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_pir_motion_zones", "zone5_sensitivity"),
+                AdvancedPirMotionZonesZone6Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "advanced_pir_motion_zones", "zone6_sensitivity"),
+                EnableAudio = RingDeviceSettingsParser.Bool(f, notes, "hybrid_motion_zones", "enable_audio"),
+                EnableIr = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "enable_ir"),
+                EnablePirValidation = RingDeviceSettingsParser.Bool(f, notes, "hybrid_motion_zones", "enable_pir_validation"),
+                EnableRlmd = RingDeviceSettingsParser.Bool(f, notes, "hybrid_motion_zones", "enable_rlmd"),
+                MotionSnoozePrivacyTimeout = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "motion_snooze_privacy_timeout"),
+                RlmdDistance = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "rlmd_distance"),
+                Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "sensitivity")
+            };
+
+            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid);
         }
 
         private static List<RingDeviceMotionSnoozeProfile> ParseSnooze(IReadOnlyDictionary<string, JsonElement> f, List<string> notes)

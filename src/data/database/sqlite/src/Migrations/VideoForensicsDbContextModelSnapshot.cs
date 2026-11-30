@@ -5618,6 +5618,104 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.ToTable("RingDeviceHealthExtras");
                 });
 
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceHybridMotionSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ActiveMotionFilter")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("AdvancedMotionZonesEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AdvancedMotionZonesType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("AdvancedPirMotionZonesZone1Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AdvancedPirMotionZonesZone2Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AdvancedPirMotionZonesZone3Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AdvancedPirMotionZonesZone4Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AdvancedPirMotionZonesZone5Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("AdvancedPirMotionZonesZone6Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("EnableAudio")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("EnableIr")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EnablePirValidation")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("EnableRlmd")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("HumanDetectionConfidenceDay")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("HumanDetectionConfidenceNight")
+                        .HasColumnType("REAL");
+
+                    b.Property<int?>("MotionSnoozePrivacyTimeout")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("MotionZoneOverlapDay")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("MotionZoneOverlapNight")
+                        .HasColumnType("REAL");
+
+                    b.Property<int?>("ObjectSizeMaximumDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ObjectSizeMaximumNight")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ObjectSizeMinimumDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ObjectSizeMinimumNight")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ObjectTimeOverlapDay")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("ObjectTimeOverlapNight")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("RlmdDistance")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Sensitivity")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("RingDeviceHybridMotionSettings");
+                });
+
             modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceIgnoreZone", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8837,6 +8935,15 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.HasOne("VideoForensics.Data.Common.Entities.Device", null)
                         .WithOne()
                         .HasForeignKey("VideoForensics.Data.Common.Entities.RingDeviceGeneralSettings", "DeviceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceHybridMotionSettings", b =>
+                {
+                    b.HasOne("VideoForensics.Data.Common.Entities.Device", null)
+                        .WithOne()
+                        .HasForeignKey("VideoForensics.Data.Common.Entities.RingDeviceHybridMotionSettings", "DeviceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

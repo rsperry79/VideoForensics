@@ -480,6 +480,18 @@ namespace VideoForensics.Providers.Ring.Services
                 });
         }
 
+        /// <summary>The stickup cam settings keys for the settings parser. Hybrid motion keys that the typed zones object keeps are nested back under hybrid_motion_zones.</summary>
+        private static Dictionary<string, JsonElement> StickupSettingsFields(StickupCamSettings? settings)
+        {
+            var fields = settings?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(settings.AdditionalFields);
+            if (settings?.HybridMotionZones?.AdditionalFields is { Count: > 0 } hybrid)
+            {
+                fields["hybrid_motion_zones"] = JsonSerializer.SerializeToElement(hybrid);
+            }
+
+            return fields;
+        }
+
         /// <summary>Copies the endpoint setting group rows onto fresh rows with their own Ids and the device id; each child list is copied element by element.</summary>
         private static RingDeviceSettingGroupRows CopyGroupRows(RingDeviceSettingGroupRows g, Guid deviceId)
         {
@@ -504,7 +516,8 @@ namespace VideoForensics.Providers.Ring.Services
                 g.Radar == null ? null : CopyRow(g.Radar, deviceId),
                 g.Roaming == null ? null : CopyRow(g.Roaming, deviceId),
                 g.Network == null ? null : CopyRow(g.Network, deviceId),
-                g.Sheila == null ? null : CopyRow(g.Sheila, deviceId));
+                g.Sheila == null ? null : CopyRow(g.Sheila, deviceId),
+                g.Hybrid == null ? null : CopyRow(g.Hybrid, deviceId));
         }
 
         /// <summary>Copies a parsed template onto a fresh row with its own Id and the device id, so repeated builds never share an instance.</summary>
@@ -683,7 +696,7 @@ namespace VideoForensics.Providers.Ring.Services
             notes.AddRange(health?.Unstored ?? []);
             RingNetworkGroups groups = RingDeviceNetworkParser.Parse(s.Settings?.AdditionalFields);
             notes.AddRange(groups.Unstored);
-            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(s.Settings != null, s.Settings?.AdditionalFields, s.CreatedAt);
+            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(s.Settings != null, StickupSettingsFields(s.Settings), s.CreatedAt);
             notes.AddRange(settings.Unstored);
             NoteMotionSnooze(s.MotionSnooze, notes);
             return new RingDeviceDetails(
