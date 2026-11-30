@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace VideoForensics.Providers.Ring.Entities
@@ -6,6 +8,10 @@ namespace VideoForensics.Providers.Ring.Entities
     {
         [JsonPropertyName("connection")]
         public string Connection { get; set; }
+
+        /// <summary>Alert keys this object does not name (sidewalk_connection), kept for the health parser.</summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? AdditionalFields { get; set; }
 
         /// <summary>alerts.ota_status (firmware update status text). Absent on some devices, so null is normal.</summary>
         [JsonPropertyName("ota_status")]

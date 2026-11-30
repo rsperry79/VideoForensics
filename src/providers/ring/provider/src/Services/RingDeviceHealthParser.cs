@@ -18,6 +18,38 @@ namespace VideoForensics.Providers.Ring.Services
     /// <summary>Parses a Ring health object into typed rows. Unknown keys and unexpected shapes are noted, never stored as JSON.</summary>
     public static class RingDeviceHealthParser
     {
+        /// <summary>The stickup cam alerts keys for the health parser: the kept keys plus the typed ota_status.</summary>
+        public static Dictionary<string, JsonElement> StickupAlertFields(Entities.StickupCamAlerts? alerts)
+        {
+            var fields = alerts?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(alerts.AdditionalFields);
+            if (alerts?.OtaStatus is { } ota)
+            {
+                fields["ota_status"] = JsonSerializer.SerializeToElement(ota);
+            }
+
+            return fields;
+        }
+
+        /// <summary>The doorbot alerts keys for the health parser.</summary>
+        public static Dictionary<string, JsonElement> DoorbotAlertFields(Entities.DoorbotAlerts? alerts) =>
+            alerts?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(alerts.AdditionalFields);
+
+        /// <summary>Stores the alerts on the device health row. Alerts are read only when the device sent a health object, so the row is never created from alerts alone.</summary>
+        public static RingReportedHealth? WithAlerts(RingReportedHealth? health, Dictionary<string, JsonElement> alerts, List<string> notes)
+        {
+            if (health == null || alerts.Count == 0)
+            {
+                return health;
+            }
+
+            RingDeviceHealthExtras x = health.Extras;
+            x.AlertBattery = RingDeviceSettingsParser.Text(alerts, notes, "battery");
+            x.AlertOtaStatus = RingDeviceSettingsParser.Text(alerts, notes, "ota_status");
+            x.AlertPrivacyCoverEnabled = RingDeviceSettingsParser.Bool(alerts, notes, "privacy_cover_enabled");
+            x.AlertSidewalkConnection = RingDeviceSettingsParser.Text(alerts, notes, "sidewalk_connection");
+            return health;
+        }
+
         /// <summary>Parses the health object. Null input (no health object sent) yields null so stored rows stay untouched.</summary>
         public static RingReportedHealth? Parse(Entities.DeviceHealth? h)
         {

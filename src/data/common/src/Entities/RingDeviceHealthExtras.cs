@@ -9,6 +9,18 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring alerts.battery (stickup cams).</summary>
+        public string? AlertBattery { get; set; }
+
+        /// <summary>Ring alerts.ota_status (stickup cams).</summary>
+        public string? AlertOtaStatus { get; set; }
+
+        /// <summary>Ring alerts.privacy_cover_enabled (stickup cams).</summary>
+        public bool? AlertPrivacyCoverEnabled { get; set; }
+
+        /// <summary>Ring alerts.sidewalk_connection (stickup cams and doorbots).</summary>
+        public string? AlertSidewalkConnection { get; set; }
+
         /// <summary>Ring health.device_type.</summary>
         public string? DeviceType { get; set; }
 

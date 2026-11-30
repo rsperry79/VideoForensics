@@ -5582,6 +5582,18 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<int?>("AcPower")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("AlertBattery")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AlertOtaStatus")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("AlertPrivacyCoverEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AlertSidewalkConnection")
+                        .HasColumnType("TEXT");
+
                     b.Property<long?>("BandwidthLastTime")
                         .HasColumnType("INTEGER");
 
