@@ -349,6 +349,25 @@ public class LiveViewPageTests : BunitContext
     }
 
     [Fact]
+    public void LiveView_LiveVideo_IsLetterboxedNotCropped()
+    {
+        // Arrange: one live camera
+        AddCamera();
+        SetupFakeLiveViewModule();
+        IRenderedComponent<LiveView> cut = Render<VideoForensics.Client.Ui.Shared.Pages.LiveView>();
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll("[data-testid='live-view-tile']")));
+        cut.Find("[data-testid='live-view-tile'] button").Click();
+
+        // Assert: the whole camera frame stays visible; cover would crop the edges of the picture
+        cut.WaitForAssertion(() =>
+        {
+            string video = cut.Find("[data-testid='live-view-tile'] video").ClassName ?? string.Empty;
+            Assert.Contains("media-player-fit-contain", video, StringComparison.Ordinal);
+            Assert.DoesNotContain("media-player-fit-cover", video, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
     public void LiveView_TwoCameras_BothAreLiveAtOnce()
     {
         // Arrange
