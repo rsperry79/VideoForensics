@@ -521,8 +521,28 @@ namespace VideoForensics.Providers.Ring.Services
             var listValues = new List<RingDeviceSettingListValue>();
             ParseList(f, notes, listValues, "advanced_motion_recording_types");
             ParseList(f, notes, listValues, "pir_motion_zones");
+            ParseList(f, notes, listValues, "features.package_warning.activation_ineligibility_reasons");
 
-            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid, light, chime, stickup, listValues);
+            var features = new RingDeviceFeatures
+            {
+                AdvancedMotionEnabled = RingDeviceSettingsParser.Bool(f, notes, "features", "advanced_motion_enabled"),
+                LivePipMode = RingDeviceSettingsParser.Text(f, notes, "features", "live_view_pip_mode"),
+                MotionStopEdgeEligible = RingDeviceSettingsParser.Bool(f, notes, "features", "motion_stop_edge_eligible"),
+                NightVisionEnabled = RingDeviceSettingsParser.Bool(f, notes, "features", "night_vision_enabled"),
+                PeopleOnlyEnabled = RingDeviceSettingsParser.Bool(f, notes, "features", "people_only_enabled"),
+                PtzSetupComplete = RingDeviceSettingsParser.Bool(f, notes, "features", "ptz_setup_complete"),
+                ShadowCorrectionEnabled = RingDeviceSettingsParser.Bool(f, notes, "features", "shadow_correction_enabled"),
+                ShowRadarData = RingDeviceSettingsParser.Bool(f, notes, "features", "show_radar_data"),
+                UnusualAlertLearningState = RingDeviceSettingsParser.Text(f, notes, "features", "unusual_alert", "learning", "state"),
+                ChimeAutoDetectCapable = RingDeviceSettingsParser.Bool(f, notes, "features", "chime_auto_detect_capable"),
+                PackageWarningActivationEligible = RingDeviceSettingsParser.Bool(f, notes, "features", "package_warning", "activation_eligible"),
+                PackageWarningActive = RingDeviceSettingsParser.Bool(f, notes, "features", "package_warning", "active"),
+                PackageWarningAutomationEligible = RingDeviceSettingsParser.Bool(f, notes, "features", "package_warning", "automation_eligible"),
+                PackageWarningEnabled = RingDeviceSettingsParser.Bool(f, notes, "features", "package_warning", "enabled"),
+                PackageWarningExpiresAt = RingDeviceSettingsParser.Text(f, notes, "features", "package_warning", "expires_at")
+            };
+
+            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid, light, chime, stickup, listValues, features);
         }
 
         private static List<RingDeviceMotionSnoozeProfile> ParseSnooze(IReadOnlyDictionary<string, JsonElement> f, List<string> notes)
@@ -546,7 +566,7 @@ namespace VideoForensics.Providers.Ring.Services
         /// <summary>Reads one settings array into one row per element. An absent or null array yields no rows, so the stored rows clear.</summary>
         private static void ParseList(IReadOnlyDictionary<string, JsonElement> f, List<string> notes, List<RingDeviceSettingListValue> rows, string key)
         {
-            if (ArrayAt(f, notes, new[] { key }) is not { } items)
+            if (ArrayAt(f, notes, key.Split('.')) is not { } items)
             {
                 return;
             }

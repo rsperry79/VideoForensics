@@ -33,5 +33,6 @@ namespace VideoForensics.Data.Common.Contracts
         RingDeviceLightSettings? Light = null,
         RingDeviceChimeSettings? Chime = null,
         RingDeviceStickupSettings? Stickup = null,
-        IReadOnlyList<RingDeviceSettingListValue>? ListValues = null);
+        IReadOnlyList<RingDeviceSettingListValue>? ListValues = null,
+        RingDeviceFeatures? Features = null);
 }

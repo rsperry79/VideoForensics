@@ -597,6 +597,16 @@ namespace VideoForensics.Data.Database.Repositories
                 }
             }
 
+            if (g.Features != null)
+            {
+                db.RingDeviceFeatures.RemoveRange(await db.RingDeviceFeatures.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceFeatures row = g.Features;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceFeatures.Add(row);
+            }
+
             if (g.Stream != null)
             {
                 db.RingDeviceStreamSettings.RemoveRange(await db.RingDeviceStreamSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));

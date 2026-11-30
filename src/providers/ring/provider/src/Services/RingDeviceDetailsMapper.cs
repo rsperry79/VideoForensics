@@ -480,14 +480,34 @@ namespace VideoForensics.Providers.Ring.Services
                 });
         }
 
-        /// <summary>The stickup cam settings keys for the settings parser. Hybrid motion keys that the typed zones object keeps are nested back under hybrid_motion_zones.</summary>
-        private static Dictionary<string, JsonElement> StickupSettingsFields(StickupCamSettings? settings)
+        /// <summary>The settings keys with the device features object nested under features, so the parser reads them with the other keys.</summary>
+        private static Dictionary<string, JsonElement> SettingsFieldsWithFeatures(Dictionary<string, JsonElement>? settingsFields, Dictionary<string, JsonElement>? featureFields)
         {
-            var fields = settings?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(settings.AdditionalFields);
+            var fields = settingsFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(settingsFields);
+            if (featureFields is { Count: > 0 })
+            {
+                fields["features"] = JsonSerializer.SerializeToElement(featureFields);
+            }
+
+            return fields;
+        }
+
+        /// <summary>The doorbot settings keys for the settings parser, with its features nested under features.</summary>
+        private static Dictionary<string, JsonElement> DoorbotSettingsFields(DoorbotSettings? settings, DoorbotFeatures? features)
+        {
+            return SettingsFieldsWithFeatures(settings?.AdditionalFields, features?.AdditionalFeatures);
+        }
+
+        /// <summary>The stickup cam settings keys for the settings parser. Hybrid motion keys that the typed zones object keeps are nested back under hybrid_motion_zones.</summary>
+        private static Dictionary<string, JsonElement> StickupSettingsFields(StickupCamSettings? settings, StickupCamFeatures? features)
+        {
+            var fields = SettingsFieldsWithFeatures(settings?.AdditionalFields, features?.AdditionalFeatures);
             if (settings?.HybridMotionZones?.AdditionalFields is { Count: > 0 } hybrid)
+
             {
                 fields["hybrid_motion_zones"] = JsonSerializer.SerializeToElement(hybrid);
             }
+
 
             if (settings?.PirSettings?.AdditionalFields is { Count: > 0 } pir)
             {
@@ -531,7 +551,8 @@ namespace VideoForensics.Providers.Ring.Services
                 g.Light == null ? null : CopyRow(g.Light, deviceId),
                 g.Chime == null ? null : CopyRow(g.Chime, deviceId),
                 g.Stickup == null ? null : CopyRow(g.Stickup, deviceId),
-                g.ListValues?.Select(r => CopyRow(r, deviceId)).ToList());
+                g.ListValues?.Select(r => CopyRow(r, deviceId)).ToList(),
+                g.Features == null ? null : CopyRow(g.Features, deviceId));
         }
 
         /// <summary>Copies a parsed template onto a fresh row with its own Id and the device id, so repeated builds never share an instance.</summary>
@@ -671,7 +692,7 @@ namespace VideoForensics.Providers.Ring.Services
             notes.AddRange(health?.Unstored ?? []);
             RingNetworkGroups groups = RingDeviceNetworkParser.Parse(d.Settings?.AdditionalFields);
             notes.AddRange(groups.Unstored);
-            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(d.Settings != null, d.Settings?.AdditionalFields, d.CreatedAt);
+            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(d.Settings != null, DoorbotSettingsFields(d.Settings, d.Features), d.CreatedAt);
             notes.AddRange(settings.Unstored);
             NoteMotionSnooze(d.MotionSnooze, notes);
             return new RingDeviceDetails(
@@ -710,7 +731,7 @@ namespace VideoForensics.Providers.Ring.Services
             notes.AddRange(health?.Unstored ?? []);
             RingNetworkGroups groups = RingDeviceNetworkParser.Parse(s.Settings?.AdditionalFields);
             notes.AddRange(groups.Unstored);
-            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(s.Settings != null, StickupSettingsFields(s.Settings), s.CreatedAt);
+            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(s.Settings != null, StickupSettingsFields(s.Settings, s.Features), s.CreatedAt);
             notes.AddRange(settings.Unstored);
             NoteMotionSnooze(s.MotionSnooze, notes);
             return new RingDeviceDetails(

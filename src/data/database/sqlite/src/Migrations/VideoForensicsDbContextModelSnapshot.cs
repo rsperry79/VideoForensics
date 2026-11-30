@@ -5375,6 +5375,71 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.ToTable("RingDeviceFeatureStates");
                 });
 
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFeatures", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("AdvancedMotionEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("ChimeAutoDetectCapable")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid>("DeviceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LivePipMode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("MotionStopEdgeEligible")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("NightVisionEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PackageWarningActivationEligible")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PackageWarningActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PackageWarningAutomationEligible")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PackageWarningEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("PackageWarningExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool?>("PeopleOnlyEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("PtzSetupComplete")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("ShadowCorrectionEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("ShowRadarData")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UnusualAlertLearningState")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DeviceId")
+                        .IsUnique();
+
+                    b.ToTable("RingDeviceFeatures");
+                });
+
             modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFloodlightSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -9195,6 +9260,15 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.HasOne("VideoForensics.Data.Common.Entities.RingDeviceFeatureState", null)
                         .WithMany("Reasons")
                         .HasForeignKey("FeatureStateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("VideoForensics.Data.Common.Entities.RingDeviceFeatures", b =>
+                {
+                    b.HasOne("VideoForensics.Data.Common.Entities.Device", null)
+                        .WithOne()
+                        .HasForeignKey("VideoForensics.Data.Common.Entities.RingDeviceFeatures", "DeviceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
