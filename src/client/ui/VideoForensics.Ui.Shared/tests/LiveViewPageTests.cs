@@ -159,6 +159,25 @@ public class LiveViewPageTests : BunitContext
         cut.WaitForAssertion(() => Assert.Single(Render(RightPanelContent()).FindAll("[data-testid='review-filter-panel']")));
     }
 
+    [Fact]
+    public void LiveView_RightPanel_ShowsOneCameraSelectorAndNoSectionLabel()
+    {
+        // Arrange
+        AddCamera();
+
+        // Act
+        IRenderedComponent<VideoForensics.Client.Ui.Shared.Pages.LiveView> cut = Render<VideoForensics.Client.Ui.Shared.Pages.LiveView>();
+
+        // Assert: the filter panel already holds the camera selector, so the page must not render a second one,
+        // and the page title is not repeated as a small label above the filters.
+        cut.WaitForAssertion(() =>
+        {
+            var panel = Render(RightPanelContent());
+            Assert.Single(panel.FindAll("[data-testid='review-camera-selector']"));
+            Assert.DoesNotContain("Live View", panel.Markup, StringComparison.Ordinal);
+        });
+    }
+
     // Right-clicks a camera's video, which opens the video menu in place of the browser's.
     private static Task RightClickTileAsync(IRenderedComponent<LiveView> cut, Guid deviceId)
     {

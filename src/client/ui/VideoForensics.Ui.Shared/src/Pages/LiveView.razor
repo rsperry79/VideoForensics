@@ -60,10 +60,8 @@ else
         </div>
 
         <div class="right-panel-section">
-            <small>@L["Title"]</small>
             <div class="d-flex flex-column gap-2">
                 <ReviewFilterPanel State="CameraState" AllDeviceIds="_cameraIds" Ownership="_ownership" Devices="VisibleCameraIds" DeviceNames="_deviceNames" />
-                <ReviewCameraSelector State="CameraState" Devices="VisibleCameraIds" DeviceNames="_deviceNames" Mode="DevicePickerMode.Cameras" />
 
                 @if (!string.IsNullOrEmpty(_connectionStatus))
                 {
