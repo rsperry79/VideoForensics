@@ -115,6 +115,28 @@ namespace VideoForensics.Data.Database.Configurations
         }
     }
 
+    /// <summary>Fluent API configuration for RingDeviceLightSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceLightSettingsConfiguration : IEntityTypeConfiguration<RingDeviceLightSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceLightSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceLightSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
+    /// <summary>Fluent API configuration for RingDeviceChimeSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceChimeSettingsConfiguration : IEntityTypeConfiguration<RingDeviceChimeSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceChimeSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceChimeSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
     /// <summary>Fluent API configuration for RingDeviceEventSettings. One row per device (unique DeviceId), deleted with the device.</summary>
     public class RingDeviceEventSettingsConfiguration : IEntityTypeConfiguration<RingDeviceEventSettings>
     {

@@ -29,5 +29,7 @@ namespace VideoForensics.Data.Common.Contracts
         RingDeviceRoamingSettings? Roaming = null,
         RingDeviceNetworkSettings? Network = null,
         RingDeviceSheilaSettings? Sheila = null,
-        RingDeviceHybridMotionSettings? Hybrid = null);
+        RingDeviceHybridMotionSettings? Hybrid = null,
+        RingDeviceLightSettings? Light = null,
+        RingDeviceChimeSettings? Chime = null);
 }

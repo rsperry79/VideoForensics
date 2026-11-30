@@ -489,6 +489,11 @@ namespace VideoForensics.Providers.Ring.Services
                 fields["hybrid_motion_zones"] = JsonSerializer.SerializeToElement(hybrid);
             }
 
+            if (settings?.LightSettings?.AdditionalFields is { Count: > 0 } light)
+            {
+                fields["light_settings"] = JsonSerializer.SerializeToElement(light);
+            }
+
             return fields;
         }
 
@@ -517,7 +522,9 @@ namespace VideoForensics.Providers.Ring.Services
                 g.Roaming == null ? null : CopyRow(g.Roaming, deviceId),
                 g.Network == null ? null : CopyRow(g.Network, deviceId),
                 g.Sheila == null ? null : CopyRow(g.Sheila, deviceId),
-                g.Hybrid == null ? null : CopyRow(g.Hybrid, deviceId));
+                g.Hybrid == null ? null : CopyRow(g.Hybrid, deviceId),
+                g.Light == null ? null : CopyRow(g.Light, deviceId),
+                g.Chime == null ? null : CopyRow(g.Chime, deviceId));
         }
 
         /// <summary>Copies a parsed template onto a fresh row with its own Id and the device id, so repeated builds never share an instance.</summary>

@@ -319,7 +319,16 @@ namespace VideoForensics.Providers.Ring.Services
                 TsvcEnabled = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "tsvc_enabled"),
                 VideoQualityMode = RingDeviceSettingsParser.Int(f, notes, "video_settings", "video_quality_mode"),
                 VideoRotationAngle = RingDeviceSettingsParser.Int(f, notes, "video_settings", "video_rotation_angle"),
-                Saturation = RingDeviceSettingsParser.Int(f, notes, "video_settings", "saturation")
+                Saturation = RingDeviceSettingsParser.Int(f, notes, "video_settings", "saturation"),
+                AbrNackDisabled = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "abr_nack_disabled"),
+                Birton = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "birton"),
+                ContinuousRecordingEnabled = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "continuous_recording_enabled"),
+                EncryptionPolicyUpdateTimestamp = RingDeviceSettingsParser.Dbl(f, notes, "video_settings", "encryption_policy_update_timestamp"),
+                IncompatibleClientAttempted = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "incompatible_client_attempted"),
+                PcuPausingDisabled = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "pcu_pausing_disabled"),
+                RedLedIndicator = RingDeviceSettingsParser.Int(f, notes, "video_settings", "red_led_indicator"),
+                Rotate180Deg = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "rotate_180_deg"),
+                TwentyFourSevenLiteEnabled = RingDeviceSettingsParser.Bool(f, notes, "video_settings", "twenty_four_seven_lite_enabled")
             };
 
             var vod = new RingDeviceVodSettings
@@ -445,7 +454,35 @@ namespace VideoForensics.Providers.Ring.Services
                 Sensitivity = RingDeviceSettingsParser.Int(f, notes, "hybrid_motion_zones", "sensitivity")
             };
 
-            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid);
+            var light = new RingDeviceLightSettings
+            {
+                AlwaysOnDuration = RingDeviceSettingsParser.Int(f, notes, "light_settings", "always_on_duration"),
+                AlwaysOnDurationSecs = RingDeviceSettingsParser.Int(f, notes, "light_settings", "always_on_duration_secs"),
+                Duration = RingDeviceSettingsParser.Int(f, notes, "light_settings", "duration"),
+                StartHour = RingDeviceSettingsParser.Int(f, notes, "light_schedule_settings", "start_hour"),
+                StartMinute = RingDeviceSettingsParser.Int(f, notes, "light_schedule_settings", "start_minute"),
+                EndHour = RingDeviceSettingsParser.Int(f, notes, "light_schedule_settings", "end_hour"),
+                EndMinute = RingDeviceSettingsParser.Int(f, notes, "light_schedule_settings", "end_minute")
+            };
+
+            var chime = new RingDeviceChimeSettings
+            {
+                NightLightDuration = RingDeviceSettingsParser.Int(f, notes, "night_light_settings", "duration"),
+                NightLightFlashing = RingDeviceSettingsParser.Bool(f, notes, "night_light_settings", "flashing"),
+                NightLightLightLevel = RingDeviceSettingsParser.Int(f, notes, "night_light_settings", "light_level"),
+                NightLightLightSensorEnabled = RingDeviceSettingsParser.Bool(f, notes, "night_light_settings", "light_sensor_enabled"),
+                NightLightLumaLightThreshold = RingDeviceSettingsParser.Int(f, notes, "night_light_settings", "luma_light_threshold"),
+                NightLightScheduleEnabled = RingDeviceSettingsParser.Bool(f, notes, "night_light_settings", "schedule_enabled"),
+                NightLightStartTime = RingDeviceSettingsParser.Text(f, notes, "night_light_settings", "start_time"),
+                NightLightStopTime = RingDeviceSettingsParser.Text(f, notes, "night_light_settings", "stop_time"),
+                NetworkMultiNetPref = RingDeviceSettingsParser.Int(f, notes, "network_settings", "multi_net_pref"),
+                OrderAudioId = RingDeviceSettingsParser.Text(f, notes, "order_audio_id"),
+                OrderAudioUserId = RingDeviceSettingsParser.Text(f, notes, "order_audio_user_id"),
+                TipAudioId = RingDeviceSettingsParser.Text(f, notes, "tip_audio_id"),
+                TipAudioUserId = RingDeviceSettingsParser.Text(f, notes, "tip_audio_user_id")
+            };
+
+            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid, light, chime);
         }
 
         private static List<RingDeviceMotionSnoozeProfile> ParseSnooze(IReadOnlyDictionary<string, JsonElement> f, List<string> notes)
