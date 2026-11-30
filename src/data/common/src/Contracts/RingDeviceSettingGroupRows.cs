@@ -23,5 +23,10 @@ namespace VideoForensics.Data.Common.Contracts
         IReadOnlyList<RingDeviceCvThresholdOverrideVersion>? CvThresholdVersions,
         IReadOnlyList<RingDeviceCvThresholdOverrideValue>? CvThresholdValues,
         RingDeviceEventSettings? Event = null,
-        RingDeviceFloodlightSettings? Floodlight = null);
+        RingDeviceFloodlightSettings? Floodlight = null,
+        RingDevicePtzSettings? Ptz = null,
+        RingDeviceRadarSettings? Radar = null,
+        RingDeviceRoamingSettings? Roaming = null,
+        RingDeviceNetworkSettings? Network = null,
+        RingDeviceSheilaSettings? Sheila = null);
 }

@@ -499,7 +499,12 @@ namespace VideoForensics.Providers.Ring.Services
                 g.CvThresholdVersions?.Select(r => CopyRow(r, deviceId)).ToList(),
                 g.CvThresholdValues?.Select(r => CopyRow(r, deviceId)).ToList(),
                 g.Event == null ? null : CopyRow(g.Event, deviceId),
-                g.Floodlight == null ? null : CopyRow(g.Floodlight, deviceId));
+                g.Floodlight == null ? null : CopyRow(g.Floodlight, deviceId),
+                g.Ptz == null ? null : CopyRow(g.Ptz, deviceId),
+                g.Radar == null ? null : CopyRow(g.Radar, deviceId),
+                g.Roaming == null ? null : CopyRow(g.Roaming, deviceId),
+                g.Network == null ? null : CopyRow(g.Network, deviceId),
+                g.Sheila == null ? null : CopyRow(g.Sheila, deviceId));
         }
 
         /// <summary>Copies a parsed template onto a fresh row with its own Id and the device id, so repeated builds never share an instance.</summary>

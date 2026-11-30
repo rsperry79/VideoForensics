@@ -9,6 +9,18 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring keep_alive_settings.keep_alive.</summary>
+        public int? KeepAlive { get; set; }
+
+        /// <summary>Ring light_snooze_settings.always_on.</summary>
+        public bool? LightSnoozeAlwaysOn { get; set; }
+
+        /// <summary>Ring audio_settings.enable_live_view_audio_override_24x7.</summary>
+        public bool? AudioEnableLiveViewAudioOverride24x7 { get; set; }
+
+        /// <summary>Ring volume_settings.voice_volume_powered.</summary>
+        public int? VolumeVoicePowered { get; set; }
+
         /// <summary>settings.attestation_settings.rda_enabled.</summary>
         public bool? AttestationRdaEnabled { get; set; }
 

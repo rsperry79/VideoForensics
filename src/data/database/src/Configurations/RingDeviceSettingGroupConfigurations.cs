@@ -49,6 +49,61 @@ namespace VideoForensics.Data.Database.Configurations
         }
     }
 
+    /// <summary>Fluent API configuration for RingDevicePtzSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDevicePtzSettingsConfiguration : IEntityTypeConfiguration<RingDevicePtzSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDevicePtzSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDevicePtzSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
+    /// <summary>Fluent API configuration for RingDeviceRadarSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceRadarSettingsConfiguration : IEntityTypeConfiguration<RingDeviceRadarSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceRadarSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceRadarSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
+    /// <summary>Fluent API configuration for RingDeviceRoamingSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceRoamingSettingsConfiguration : IEntityTypeConfiguration<RingDeviceRoamingSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceRoamingSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceRoamingSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
+    /// <summary>Fluent API configuration for RingDeviceNetworkSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceNetworkSettingsConfiguration : IEntityTypeConfiguration<RingDeviceNetworkSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceNetworkSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceNetworkSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
+    /// <summary>Fluent API configuration for RingDeviceSheilaSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceSheilaSettingsConfiguration : IEntityTypeConfiguration<RingDeviceSheilaSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceSheilaSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceSheilaSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
     /// <summary>Fluent API configuration for RingDeviceEventSettings. One row per device (unique DeviceId), deleted with the device.</summary>
     public class RingDeviceEventSettingsConfiguration : IEntityTypeConfiguration<RingDeviceEventSettings>
     {
