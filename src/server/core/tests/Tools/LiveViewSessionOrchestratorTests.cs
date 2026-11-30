@@ -353,6 +353,60 @@ namespace VideoForensics.Client.Core.Tests.Tools
         }
 
         [Fact]
+        public async Task StartAsync_FailedDuringPersist_ReleasesTheSlot()
+        {
+            // Arrange: one stream allowed, so a handle left behind by the failed start would refuse the next start.
+            var deviceId = Guid.NewGuid();
+            var device = new Device
+            {
+                Id = deviceId,
+                ProviderDeviceId = "ring-device-456",
+                LocationId = Guid.NewGuid(),
+                Name = "Test Camera",
+                Type = "camera"
+            };
+
+            _ = _configMock.Setup(c => c.LiveViewMaxConcurrentSessions).Returns(1);
+            var mockConnection = new Mock<ILiveViewConnection>();
+            var mockProvider = new Mock<ILiveViewCapableProvider>();
+            _ = mockProvider.Setup(p => p.StartLiveViewAsync(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(mockConnection.Object);
+
+            _ = _deviceRepositoryMock.Setup(r => r.GetAsync(deviceId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(device);
+            _ = _sessionRepositoryMock.Setup(r => r.GetActiveForDeviceAsync(deviceId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((LiveViewSession?)null);
+            _ = _budgetGuardMock.Setup(b => b.TryConsumeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            // The peer fails while the Starting row is being written, before the handle is committed.
+            int upserts = 0;
+            _ = _sessionRepositoryMock.Setup(r => r.UpsertSessionAsync(It.IsAny<LiveViewSession>(), It.IsAny<CancellationToken>()))
+                .Returns((LiveViewSession s, CancellationToken _) =>
+                {
+                    upserts++;
+                    if (upserts == 1)
+                    {
+                        mockConnection.Raise(c => c.OnConnectionStateChange += null, LiveViewConnectionStateDto.Failed);
+                    }
+
+                    return Task.FromResult(s);
+                });
+
+            var spMock = new Mock<IServiceProvider>();
+            LiveViewProviderWiring.Register(spMock, mockProvider);
+            LiveViewSessionOrchestrator orchestrator = CreateOrchestrator(spMock);
+
+            // Act: the failed start returns, then a second start must not see a full cap.
+            _ = await orchestrator.StartAsync(deviceId, LiveViewTriggerReason.Manual, Guid.NewGuid(), CancellationToken.None);
+            Exception? secondStartError = await Record.ExceptionAsync(() =>
+                orchestrator.StartAsync(deviceId, LiveViewTriggerReason.Manual, Guid.NewGuid(), CancellationToken.None));
+
+            // Assert
+            Assert.IsNotType<LiveViewCapReachedException>(secondStartError);
+        }
+
+        [Fact]
         public async Task StartAsync_ExistingActiveSession_ReturnsExistingWithoutStartingSecondConnection()
         {
             // Arrange

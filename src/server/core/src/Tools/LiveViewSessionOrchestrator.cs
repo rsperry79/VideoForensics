@@ -447,6 +447,8 @@ namespace VideoForensics.Client.Core.Tools
 
             // Subscribe to connection state changes: Starting → Active on successful connect.
             // The callback fires long after this scope is disposed, so it opens its own scope per event.
+            // Set when the peer fails. The handler can run before the handle is committed, when TryRemove finds nothing.
+            int connectionFailed = 0;
             connection?.OnConnectionStateChange += async (state) =>
                 {
                     try
@@ -463,6 +465,7 @@ namespace VideoForensics.Client.Core.Tools
                         }
                         else if (state == LiveViewConnectionStateDto.Failed)
                         {
+                            Interlocked.Exchange(ref connectionFailed, 1);
                             session.State = LiveViewSessionState.Failed;
                             session.EndedAtUtc = DateTime.UtcNow;
                             session.StopReason = "ConnectionFailed";
@@ -491,6 +494,14 @@ namespace VideoForensics.Client.Core.Tools
 
             // Store the connection handle in memory
             slot.Commit(session.Id, new ActiveLiveViewHandle(connection, telemetry));
+
+            // A Failed event that ran before the commit removed nothing. Remove the handle now, so it does not hold a slot.
+            if (Volatile.Read(ref connectionFailed) == 1
+                && _activeSessions.TryRemove(session.Id, out ActiveLiveViewHandle? leaked)
+                && leaked.Telemetry != null)
+            {
+                DetachTelemetry(leaked.Connection, leaked.Telemetry);
+            }
 
             return session;
         }
