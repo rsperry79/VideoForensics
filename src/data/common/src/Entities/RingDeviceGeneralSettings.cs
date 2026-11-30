@@ -9,6 +9,33 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring general_settings.active_streaming_event_led_enabled.</summary>
+        public bool? ActiveStreamingEventLedEnabled { get; set; }
+
+        /// <summary>Ring general_settings.auto_power_enabled.</summary>
+        public bool? AutoPowerEnabled { get; set; }
+
+        /// <summary>Ring general_settings.ifp_monitor_enabled.</summary>
+        public bool? IfpMonitorEnabled { get; set; }
+
+        /// <summary>Ring general_settings.log_selected_sink.</summary>
+        public int? LogSelectedSink { get; set; }
+
+        /// <summary>Ring general_settings.luma_light_threshold.</summary>
+        public int? LumaLightThreshold { get; set; }
+
+        /// <summary>Ring general_settings.luma_night_threshold.</summary>
+        public int? LumaNightThreshold { get; set; }
+
+        /// <summary>Ring general_settings.night_mode.</summary>
+        public bool? NightMode { get; set; }
+
+        /// <summary>Ring general_settings.power_mode (text, e.g. "battery" or "wired").</summary>
+        public string? PowerMode { get; set; }
+
+        /// <summary>Ring general_settings.reboot_period_days.</summary>
+        public int? RebootPeriodDays { get; set; }
+
         /// <summary>settings.general_settings.country_code.</summary>
         public string? CountryCode { get; set; }
 

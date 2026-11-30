@@ -9,6 +9,33 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring video_settings.abr_nack_disabled.</summary>
+        public bool? AbrNackDisabled { get; set; }
+
+        /// <summary>Ring video_settings.birton.</summary>
+        public bool? Birton { get; set; }
+
+        /// <summary>Ring video_settings.continuous_recording_enabled.</summary>
+        public bool? ContinuousRecordingEnabled { get; set; }
+
+        /// <summary>Ring video_settings.encryption_policy_update_timestamp (epoch milliseconds).</summary>
+        public double? EncryptionPolicyUpdateTimestamp { get; set; }
+
+        /// <summary>Ring video_settings.incompatible_client_attempted.</summary>
+        public bool? IncompatibleClientAttempted { get; set; }
+
+        /// <summary>Ring video_settings.pcu_pausing_disabled.</summary>
+        public bool? PcuPausingDisabled { get; set; }
+
+        /// <summary>Ring video_settings.red_led_indicator.</summary>
+        public int? RedLedIndicator { get; set; }
+
+        /// <summary>Ring video_settings.rotate_180_deg.</summary>
+        public bool? Rotate180Deg { get; set; }
+
+        /// <summary>Ring video_settings.twenty_four_seven_lite_enabled.</summary>
+        public bool? TwentyFourSevenLiteEnabled { get; set; }
+
         /// <summary>settings.video_settings.abc_enabled.</summary>
         public bool? AbcEnabled { get; set; }
 

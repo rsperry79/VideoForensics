@@ -9,6 +9,18 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring cv_settings.detection_types.animal.action.</summary>
+        public string? DetectionTypesAnimalAction { get; set; }
+
+        /// <summary>Ring cv_settings.motion_awareness.enabled.</summary>
+        public bool? MotionAwarenessEnabled { get; set; }
+
+        /// <summary>Ring cv_settings.protocol_types.hybrid.enabled.</summary>
+        public bool? ProtocolTypesHybridEnabled { get; set; }
+
+        /// <summary>Ring cv_settings.protocol_types.hybrid.observation_period_ms.</summary>
+        public int? ProtocolTypesHybridObservationPeriodMs { get; set; }
+
         /// <summary>settings.cv_settings.detection_types.vehicle.action.</summary>
         public string? DetectionTypesVehicleAction { get; set; }
 

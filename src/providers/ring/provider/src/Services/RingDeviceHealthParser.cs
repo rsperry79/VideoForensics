@@ -18,6 +18,69 @@ namespace VideoForensics.Providers.Ring.Services
     /// <summary>Parses a Ring health object into typed rows. Unknown keys and unexpected shapes are noted, never stored as JSON.</summary>
     public static class RingDeviceHealthParser
     {
+        /// <summary>The stickup cam alerts keys for the health parser: the kept keys plus the typed ota_status.</summary>
+        public static Dictionary<string, JsonElement> StickupAlertFields(Entities.StickupCamAlerts? alerts)
+        {
+            var fields = alerts?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(alerts.AdditionalFields);
+            if (alerts?.OtaStatus is { } ota)
+            {
+                fields["ota_status"] = JsonSerializer.SerializeToElement(ota);
+            }
+
+            return fields;
+        }
+
+        /// <summary>The doorbot alerts keys for the health parser.</summary>
+        public static Dictionary<string, JsonElement> DoorbotAlertFields(Entities.DoorbotAlerts? alerts) =>
+            alerts?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(alerts.AdditionalFields);
+
+        /// <summary>Stores the alerts on the device health row. Alerts are read only when the device sent a health object, so the row is never created from alerts alone.</summary>
+        public static RingReportedHealth? WithAlerts(RingReportedHealth? health, Dictionary<string, JsonElement> alerts, List<string> notes)
+        {
+            if (health == null || alerts.Count == 0)
+            {
+                return health;
+            }
+
+            RingDeviceHealthExtras x = health.Extras;
+            x.AlertBattery = RingDeviceSettingsParser.Text(alerts, notes, "battery");
+            x.AlertOtaStatus = RingDeviceSettingsParser.Text(alerts, notes, "ota_status");
+            x.AlertPrivacyCoverEnabled = RingDeviceSettingsParser.Bool(alerts, notes, "privacy_cover_enabled");
+            x.AlertSidewalkConnection = RingDeviceSettingsParser.Text(alerts, notes, "sidewalk_connection");
+            x.AlertRssi = RingDeviceSettingsParser.Dbl(alerts, notes, "rssi");
+            return health;
+        }
+
+        /// <summary>The stickup cam root status keys for the health parser.</summary>
+        public static Dictionary<string, JsonElement> StickupStatusFields(Entities.StickupCam? s) =>
+            s?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(s.AdditionalFields);
+
+        /// <summary>The chime root status keys for the health parser.</summary>
+        public static Dictionary<string, JsonElement> ChimeStatusFields(Entities.Chime? c) =>
+            c?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(c.AdditionalFields);
+
+        /// <summary>The chime alerts keys for the health parser.</summary>
+        public static Dictionary<string, JsonElement> ChimeAlertFields(Entities.ChimeAlerts? alerts) =>
+            alerts?.AdditionalFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(alerts.AdditionalFields);
+
+        /// <summary>Stores the root status keys on the device health row. Night light state keeps the health object's value when Ring sent one.</summary>
+        public static RingReportedHealth? WithStatus(RingReportedHealth? health, Dictionary<string, JsonElement> status, List<string> notes)
+        {
+            if (health == null || status.Count == 0)
+            {
+                return health;
+            }
+
+            RingDeviceHealthExtras x = health.Extras;
+            x.CameraLocationIndoor = RingDeviceSettingsParser.Bool(status, notes, "camera_location_indoor");
+            x.FacingWindow = RingDeviceSettingsParser.Text(status, notes, "facing_window");
+            x.NightModeStatus = RingDeviceSettingsParser.Text(status, notes, "night_mode_status");
+            x.RingCamLightInstalled = RingDeviceSettingsParser.Bool(status, notes, "ring_cam_light_installed");
+            x.RingCamSetupFlow = RingDeviceSettingsParser.Text(status, notes, "ring_cam_setup_flow");
+            x.NightLightState ??= RingDeviceSettingsParser.Bool(status, notes, "night_light_state");
+            return health;
+        }
+
         /// <summary>Parses the health object. Null input (no health object sent) yields null so stored rows stay untouched.</summary>
         public static RingReportedHealth? Parse(Entities.DeviceHealth? h)
         {
@@ -216,6 +279,20 @@ namespace VideoForensics.Providers.Ring.Services
                 { bool ok = RingJsonValue.TryText(v, out string? r); x.IperfTcpThroughput = r; return ok; }
                 case "night_light_state":
                 { bool ok = RingJsonValue.TryBool(v, out bool? r); x.NightLightState = r; return ok; }
+                case "active_battery":
+                { bool ok = RingJsonValue.TryInt(v, out int? r); x.ActiveBattery = r; return ok; }
+                case "battery_level":
+                { bool ok = RingJsonValue.TryInt(v, out int? r); x.BatteryLevel = r; return ok; }
+                case "privacy_cover_enabled":
+                { bool ok = RingJsonValue.TryBool(v, out bool? r); x.PrivacyCoverEnabled = r; return ok; }
+                case "rssi_risk_level":
+                { bool ok = RingJsonValue.TryText(v, out string? r); x.RssiRiskLevel = r; return ok; }
+                case "second_battery_percentage":
+                { bool ok = RingJsonValue.TryInt(v, out int? r); x.SecondBatteryPercentage = r; return ok; }
+                case "second_battery_temp":
+                { bool ok = RingJsonValue.TryDouble(v, out double? r); x.SecondBatteryTempRaw = r; return ok; }
+                case "second_battery_voltage":
+                { bool ok = RingJsonValue.TryDouble(v, out double? r); x.SecondBatteryVoltage = r; return ok; }
                 case "battery_voltage_category_2":
                 { bool ok = RingJsonValue.TryText(v, out string? r); x.SecondBatteryVoltageCategory = r; return ok; }
                 default:
@@ -314,6 +391,8 @@ namespace VideoForensics.Providers.Ring.Services
         {
             switch (key)
             {
+                case "battery_charge_fault":
+                { bool ok = RingJsonValue.TryText(v, out string? r); b.ChargeFault = r; return ok; }
                 case "battery_number":
                 { bool ok = RingJsonValue.TryInt(v, out int? r); b.BatteryNumber = r; return ok; }
                 case "battery_id":

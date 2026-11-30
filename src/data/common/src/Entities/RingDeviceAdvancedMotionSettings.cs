@@ -9,6 +9,42 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring advanced_motion_settings.active_motion_filter.</summary>
+        public string? ActiveMotionFilter { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.sensitivity.</summary>
+        public int? Sensitivity { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.human_detection_confidence.day.</summary>
+        public double? HumanDetectionConfidenceDay { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.human_detection_confidence.night.</summary>
+        public double? HumanDetectionConfidenceNight { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.motion_zone_overlap.day.</summary>
+        public double? MotionZoneOverlapDay { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.motion_zone_overlap.night.</summary>
+        public double? MotionZoneOverlapNight { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.object_size_maximum.day.</summary>
+        public int? ObjectSizeMaximumDay { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.object_size_maximum.night.</summary>
+        public int? ObjectSizeMaximumNight { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.object_size_minimum.day.</summary>
+        public int? ObjectSizeMinimumDay { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.object_size_minimum.night.</summary>
+        public int? ObjectSizeMinimumNight { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.object_time_overlap.day.</summary>
+        public int? ObjectTimeOverlapDay { get; set; }
+
+        /// <summary>Ring advanced_motion_settings.advanced_object_settings.object_time_overlap.night.</summary>
+        public int? ObjectTimeOverlapNight { get; set; }
+
         /// <summary>settings.advanced_motion_settings.zone_1.name.</summary>
         public string? Zone1Name { get; set; }
 

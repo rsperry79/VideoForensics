@@ -9,6 +9,12 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring snapshot_settings.enable_limited_network_rich_notifications.</summary>
+        public bool? EnableLimitedNetworkRichNotifications { get; set; }
+
+        /// <summary>Ring snapshot_settings.frequency_secs_powered.</summary>
+        public int? FrequencySecsPowered { get; set; }
+
         /// <summary>settings.snapshot_settings.close_container.</summary>
         public int? CloseContainer { get; set; }
 

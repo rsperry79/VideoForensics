@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace VideoForensics.Providers.Ring.Entities
@@ -24,5 +26,9 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonPropertyName("zone_mask")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public long? ZoneMask { get; set; }
+
+        /// <summary>Keys this object does not name (for example sensitivity1), kept so the settings parser can read them.</summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? AdditionalFields { get; set; }
     }
 }

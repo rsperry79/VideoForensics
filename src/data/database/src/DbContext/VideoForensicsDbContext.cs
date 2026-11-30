@@ -382,6 +382,19 @@ namespace VideoForensics.Data.Database.DbContext
         public DbSet<RingDeviceBackendSettings> RingDeviceBackendSettings { get; set; }
         public DbSet<RingDeviceClientDeviceSettings> RingDeviceClientDeviceSettings { get; set; }
         public DbSet<RingDeviceCvSettings> RingDeviceCvSettings { get; set; }
+        public DbSet<RingDeviceEventSettings> RingDeviceEventSettings { get; set; }
+        public DbSet<RingDeviceFloodlightSettings> RingDeviceFloodlightSettings { get; set; }
+        public DbSet<RingDevicePtzSettings> RingDevicePtzSettings { get; set; }
+        public DbSet<RingDeviceRadarSettings> RingDeviceRadarSettings { get; set; }
+        public DbSet<RingDeviceRoamingSettings> RingDeviceRoamingSettings { get; set; }
+        public DbSet<RingDeviceNetworkSettings> RingDeviceNetworkSettings { get; set; }
+        public DbSet<RingDeviceSheilaSettings> RingDeviceSheilaSettings { get; set; }
+        public DbSet<RingDeviceHybridMotionSettings> RingDeviceHybridMotionSettings { get; set; }
+        public DbSet<RingDeviceLightSettings> RingDeviceLightSettings { get; set; }
+        public DbSet<RingDeviceChimeSettings> RingDeviceChimeSettings { get; set; }
+        public DbSet<RingDeviceStickupSettings> RingDeviceStickupSettings { get; set; }
+        public DbSet<RingDeviceSettingListValue> RingDeviceSettingListValues { get; set; }
+        public DbSet<RingDeviceFeatures> RingDeviceFeatures { get; set; }
         public DbSet<RingDeviceGeneralSettings> RingDeviceGeneralSettings { get; set; }
         public DbSet<RingDeviceMiscSettings> RingDeviceMiscSettings { get; set; }
         public DbSet<RingDeviceMotionSettings> RingDeviceMotionSettings { get; set; }

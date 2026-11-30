@@ -21,5 +21,18 @@ namespace VideoForensics.Data.Common.Contracts
         RingDeviceVodSettings? Vod,
         IReadOnlyList<RingDeviceMotionSnoozeProfile>? MotionSnoozeProfiles,
         IReadOnlyList<RingDeviceCvThresholdOverrideVersion>? CvThresholdVersions,
-        IReadOnlyList<RingDeviceCvThresholdOverrideValue>? CvThresholdValues);
+        IReadOnlyList<RingDeviceCvThresholdOverrideValue>? CvThresholdValues,
+        RingDeviceEventSettings? Event = null,
+        RingDeviceFloodlightSettings? Floodlight = null,
+        RingDevicePtzSettings? Ptz = null,
+        RingDeviceRadarSettings? Radar = null,
+        RingDeviceRoamingSettings? Roaming = null,
+        RingDeviceNetworkSettings? Network = null,
+        RingDeviceSheilaSettings? Sheila = null,
+        RingDeviceHybridMotionSettings? Hybrid = null,
+        RingDeviceLightSettings? Light = null,
+        RingDeviceChimeSettings? Chime = null,
+        RingDeviceStickupSettings? Stickup = null,
+        IReadOnlyList<RingDeviceSettingListValue>? ListValues = null,
+        RingDeviceFeatures? Features = null);
 }

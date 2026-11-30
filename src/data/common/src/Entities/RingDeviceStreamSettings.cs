@@ -9,6 +9,9 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring stream_settings.setting.</summary>
+        public int? Setting { get; set; }
+
         /// <summary>settings.stream_settings.active_streaming_profile.</summary>
         public string? ActiveStreamingProfile { get; set; }
 

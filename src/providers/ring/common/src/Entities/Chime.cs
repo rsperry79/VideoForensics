@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -64,6 +65,10 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonPropertyName("health")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public DeviceHealth Health { get; set; }
+
+        /// <summary>Root keys this model does not name (night_light_state), kept for the health parser.</summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? AdditionalFields { get; set; }
 
         [JsonPropertyName("schema_id")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

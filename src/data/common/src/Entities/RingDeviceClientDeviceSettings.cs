@@ -9,6 +9,24 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring client_device_settings.animal_detection_eligible.</summary>
+        public bool? AnimalDetectionEligible { get; set; }
+
+        /// <summary>Ring client_device_settings.live_view_pip_mode.</summary>
+        public string? LivePipMode { get; set; }
+
+        /// <summary>Ring client_device_settings.max_resolution_mode_eligible.</summary>
+        public bool? MaxResolutionModeEligible { get; set; }
+
+        /// <summary>Ring client_device_settings.motion_stop_edge_eligible.</summary>
+        public bool? MotionStopEdgeEligible { get; set; }
+
+        /// <summary>Ring client_device_settings.person_identity_eligible.</summary>
+        public bool? PersonIdentityEligible { get; set; }
+
+        /// <summary>Ring client_device_settings.recording_24x7_eligible.</summary>
+        public bool? Recording24x7Eligible { get; set; }
+
         /// <summary>settings.client_device_settings.advanced_motion_enabled.</summary>
         public bool? AdvancedMotionEnabled { get; set; }
 

@@ -476,6 +476,137 @@ namespace VideoForensics.Data.Database.Repositories
                 _ = db.RingDeviceSnapshotSettings.Add(row);
             }
 
+            if (g.Event != null)
+            {
+                db.RingDeviceEventSettings.RemoveRange(await db.RingDeviceEventSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceEventSettings row = g.Event;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceEventSettings.Add(row);
+            }
+
+            if (g.Floodlight != null)
+            {
+                db.RingDeviceFloodlightSettings.RemoveRange(await db.RingDeviceFloodlightSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceFloodlightSettings row = g.Floodlight;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceFloodlightSettings.Add(row);
+            }
+
+            if (g.Ptz != null)
+            {
+                db.RingDevicePtzSettings.RemoveRange(await db.RingDevicePtzSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDevicePtzSettings row = g.Ptz;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDevicePtzSettings.Add(row);
+            }
+
+            if (g.Radar != null)
+            {
+                db.RingDeviceRadarSettings.RemoveRange(await db.RingDeviceRadarSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceRadarSettings row = g.Radar;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceRadarSettings.Add(row);
+            }
+
+            if (g.Roaming != null)
+            {
+                db.RingDeviceRoamingSettings.RemoveRange(await db.RingDeviceRoamingSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceRoamingSettings row = g.Roaming;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceRoamingSettings.Add(row);
+            }
+
+            if (g.Network != null)
+            {
+                db.RingDeviceNetworkSettings.RemoveRange(await db.RingDeviceNetworkSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceNetworkSettings row = g.Network;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceNetworkSettings.Add(row);
+            }
+
+            if (g.Sheila != null)
+            {
+                db.RingDeviceSheilaSettings.RemoveRange(await db.RingDeviceSheilaSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceSheilaSettings row = g.Sheila;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceSheilaSettings.Add(row);
+            }
+
+            if (g.Hybrid != null)
+            {
+                db.RingDeviceHybridMotionSettings.RemoveRange(await db.RingDeviceHybridMotionSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceHybridMotionSettings row = g.Hybrid;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceHybridMotionSettings.Add(row);
+            }
+
+            if (g.Light != null)
+            {
+                db.RingDeviceLightSettings.RemoveRange(await db.RingDeviceLightSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceLightSettings row = g.Light;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceLightSettings.Add(row);
+            }
+
+            if (g.Chime != null)
+            {
+                db.RingDeviceChimeSettings.RemoveRange(await db.RingDeviceChimeSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceChimeSettings row = g.Chime;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceChimeSettings.Add(row);
+            }
+
+            if (g.Stickup != null)
+            {
+                db.RingDeviceStickupSettings.RemoveRange(await db.RingDeviceStickupSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceStickupSettings row = g.Stickup;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceStickupSettings.Add(row);
+            }
+
+            if (g.ListValues != null)
+            {
+                db.RingDeviceSettingListValues.RemoveRange(await db.RingDeviceSettingListValues.Where(v => v.DeviceId == deviceId).ToListAsync(ct));
+                foreach (RingDeviceSettingListValue row in g.ListValues)
+                {
+                    row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                    row.DeviceId = deviceId;
+                    _ = db.RingDeviceSettingListValues.Add(row);
+                }
+            }
+
+            if (g.Features != null)
+            {
+                db.RingDeviceFeatures.RemoveRange(await db.RingDeviceFeatures.Where(s => s.DeviceId == deviceId).ToListAsync(ct));
+                RingDeviceFeatures row = g.Features;
+                row.Id = row.Id == Guid.Empty ? Guid.NewGuid() : row.Id;
+                row.DeviceId = deviceId;
+                row.UpdatedAtUtc = DateTime.UtcNow;
+                _ = db.RingDeviceFeatures.Add(row);
+            }
+
             if (g.Stream != null)
             {
                 db.RingDeviceStreamSettings.RemoveRange(await db.RingDeviceStreamSettings.Where(s => s.DeviceId == deviceId).ToListAsync(ct));

@@ -480,6 +480,48 @@ namespace VideoForensics.Providers.Ring.Services
                 });
         }
 
+        /// <summary>The settings keys with the device features object nested under features, so the parser reads them with the other keys.</summary>
+        private static Dictionary<string, JsonElement> SettingsFieldsWithFeatures(Dictionary<string, JsonElement>? settingsFields, Dictionary<string, JsonElement>? featureFields)
+        {
+            var fields = settingsFields == null ? new Dictionary<string, JsonElement>() : new Dictionary<string, JsonElement>(settingsFields);
+            if (featureFields is { Count: > 0 })
+            {
+                fields["features"] = JsonSerializer.SerializeToElement(featureFields);
+            }
+
+            return fields;
+        }
+
+        /// <summary>The doorbot settings keys for the settings parser, with its features nested under features.</summary>
+        private static Dictionary<string, JsonElement> DoorbotSettingsFields(DoorbotSettings? settings, DoorbotFeatures? features)
+        {
+            return SettingsFieldsWithFeatures(settings?.AdditionalFields, features?.AdditionalFeatures);
+        }
+
+        /// <summary>The stickup cam settings keys for the settings parser. Hybrid motion keys that the typed zones object keeps are nested back under hybrid_motion_zones.</summary>
+        private static Dictionary<string, JsonElement> StickupSettingsFields(StickupCamSettings? settings, StickupCamFeatures? features)
+        {
+            var fields = SettingsFieldsWithFeatures(settings?.AdditionalFields, features?.AdditionalFeatures);
+            if (settings?.HybridMotionZones?.AdditionalFields is { Count: > 0 } hybrid)
+
+            {
+                fields["hybrid_motion_zones"] = JsonSerializer.SerializeToElement(hybrid);
+            }
+
+
+            if (settings?.PirSettings?.AdditionalFields is { Count: > 0 } pir)
+            {
+                fields["pir_settings"] = JsonSerializer.SerializeToElement(pir);
+            }
+
+            if (settings?.LightSettings?.AdditionalFields is { Count: > 0 } light)
+            {
+                fields["light_settings"] = JsonSerializer.SerializeToElement(light);
+            }
+
+            return fields;
+        }
+
         /// <summary>Copies the endpoint setting group rows onto fresh rows with their own Ids and the device id; each child list is copied element by element.</summary>
         private static RingDeviceSettingGroupRows CopyGroupRows(RingDeviceSettingGroupRows g, Guid deviceId)
         {
@@ -497,7 +539,20 @@ namespace VideoForensics.Providers.Ring.Services
                 g.Vod == null ? null : CopyRow(g.Vod, deviceId),
                 g.MotionSnoozeProfiles?.Select(r => CopyRow(r, deviceId)).ToList(),
                 g.CvThresholdVersions?.Select(r => CopyRow(r, deviceId)).ToList(),
-                g.CvThresholdValues?.Select(r => CopyRow(r, deviceId)).ToList());
+                g.CvThresholdValues?.Select(r => CopyRow(r, deviceId)).ToList(),
+                g.Event == null ? null : CopyRow(g.Event, deviceId),
+                g.Floodlight == null ? null : CopyRow(g.Floodlight, deviceId),
+                g.Ptz == null ? null : CopyRow(g.Ptz, deviceId),
+                g.Radar == null ? null : CopyRow(g.Radar, deviceId),
+                g.Roaming == null ? null : CopyRow(g.Roaming, deviceId),
+                g.Network == null ? null : CopyRow(g.Network, deviceId),
+                g.Sheila == null ? null : CopyRow(g.Sheila, deviceId),
+                g.Hybrid == null ? null : CopyRow(g.Hybrid, deviceId),
+                g.Light == null ? null : CopyRow(g.Light, deviceId),
+                g.Chime == null ? null : CopyRow(g.Chime, deviceId),
+                g.Stickup == null ? null : CopyRow(g.Stickup, deviceId),
+                g.ListValues?.Select(r => CopyRow(r, deviceId)).ToList(),
+                g.Features == null ? null : CopyRow(g.Features, deviceId));
         }
 
         /// <summary>Copies a parsed template onto a fresh row with its own Id and the device id, so repeated builds never share an instance.</summary>
@@ -633,11 +688,11 @@ namespace VideoForensics.Providers.Ring.Services
             var notes = new List<string>();
             RingTopLevelFields top = TopOf(d, notes);
             DeviceDetailFields fields = ToDeviceFields(d, top, notes);
-            RingReportedHealth? health = RingDeviceHealthParser.Parse(d.Health);
+            RingReportedHealth? health = RingDeviceHealthParser.WithAlerts(RingDeviceHealthParser.Parse(d.Health), RingDeviceHealthParser.DoorbotAlertFields(d.Alerts), notes);
             notes.AddRange(health?.Unstored ?? []);
             RingNetworkGroups groups = RingDeviceNetworkParser.Parse(d.Settings?.AdditionalFields);
             notes.AddRange(groups.Unstored);
-            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(d.Settings != null, d.Settings?.AdditionalFields, d.CreatedAt);
+            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(d.Settings != null, DoorbotSettingsFields(d.Settings, d.Features), d.CreatedAt);
             notes.AddRange(settings.Unstored);
             NoteMotionSnooze(d.MotionSnooze, notes);
             return new RingDeviceDetails(
@@ -672,11 +727,11 @@ namespace VideoForensics.Providers.Ring.Services
             RingTopLevelFields top = TopOf(s, notes);
             DeviceDetailFields fields = ToDeviceFields(s, top, notes);
             (int? ledSeconds, bool? ledOn) = LedState(s.LedStatus, notes);
-            RingReportedHealth? health = RingDeviceHealthParser.Parse(s.Health);
+            RingReportedHealth? health = RingDeviceHealthParser.WithStatus(RingDeviceHealthParser.WithAlerts(RingDeviceHealthParser.Parse(s.Health), RingDeviceHealthParser.StickupAlertFields(s.Alerts), notes), RingDeviceHealthParser.StickupStatusFields(s), notes);
             notes.AddRange(health?.Unstored ?? []);
             RingNetworkGroups groups = RingDeviceNetworkParser.Parse(s.Settings?.AdditionalFields);
             notes.AddRange(groups.Unstored);
-            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(s.Settings != null, s.Settings?.AdditionalFields, s.CreatedAt);
+            RingSettingsGroups settings = RingDeviceSettingsParser.Parse(s.Settings != null, StickupSettingsFields(s.Settings, s.Features), s.CreatedAt);
             notes.AddRange(settings.Unstored);
             NoteMotionSnooze(s.MotionSnooze, notes);
             return new RingDeviceDetails(
@@ -711,7 +766,7 @@ namespace VideoForensics.Providers.Ring.Services
             var notes = new List<string>();
             RingTopLevelFields top = TopOf(c, notes);
             DeviceDetailFields fields = ToDeviceFields(c, top, notes);
-            RingReportedHealth? health = RingDeviceHealthParser.Parse(c.Health);
+            RingReportedHealth? health = RingDeviceHealthParser.WithStatus(RingDeviceHealthParser.WithAlerts(RingDeviceHealthParser.Parse(c.Health), RingDeviceHealthParser.ChimeAlertFields(c.Alerts), notes), RingDeviceHealthParser.ChimeStatusFields(c), notes);
             notes.AddRange(health?.Unstored ?? []);
             RingSettingsGroups settings = RingDeviceSettingsParser.Parse(c.Settings != null, c.Settings?.AdditionalFields, c.CreatedAt);
             notes.AddRange(settings.Unstored);

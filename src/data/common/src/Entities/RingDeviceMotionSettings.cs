@@ -9,6 +9,30 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring motion_settings.enable_indoor_mode.</summary>
+        public bool? EnableIndoorMode { get; set; }
+
+        /// <summary>Ring motion_settings.enable_ir_led.</summary>
+        public bool? EnableIrLed { get; set; }
+
+        /// <summary>Ring motion_settings.enable_pir_validation.</summary>
+        public bool? EnablePirValidation { get; set; }
+
+        /// <summary>Ring motion_settings.enable_rlmd.</summary>
+        public bool? EnableRlmd { get; set; }
+
+        /// <summary>Ring motion_settings.ir_led_settings.</summary>
+        public int? IrLedSettings { get; set; }
+
+        /// <summary>Ring motion_settings.motion_snooze_privacy_timeout.</summary>
+        public int? MotionSnoozePrivacyTimeout { get; set; }
+
+        /// <summary>Ring motion_settings.pir_mask_adapt_enabled.</summary>
+        public bool? PirMaskAdaptEnabled { get; set; }
+
+        /// <summary>Ring motion_settings.rlmd_distance.</summary>
+        public int? RlmdDistance { get; set; }
+
         /// <summary>settings.motion_settings.advanced_motion_detection_enabled.</summary>
         public bool? AdvancedMotionDetectionEnabled { get; set; }
 

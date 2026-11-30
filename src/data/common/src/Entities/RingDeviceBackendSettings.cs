@@ -9,6 +9,18 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring backend_settings.flick_elim_recommended_mode.</summary>
+        public int? FlickElimRecommendedMode { get; set; }
+
+        /// <summary>Ring backend_settings.package_warning_enabled.</summary>
+        public bool? PackageWarningEnabled { get; set; }
+
+        /// <summary>Ring backend_settings.smart_media_descriptions_long_enabled.</summary>
+        public bool? SmartMediaDescriptionsLongEnabled { get; set; }
+
+        /// <summary>Ring backend_settings.user_specified_recording_24x7_ttl.</summary>
+        public int? UserSpecifiedRecording24x7Ttl { get; set; }
+
         /// <summary>settings.backend_settings.enable_rich_notifications.</summary>
         public bool? EnableRichNotifications { get; set; }
 
