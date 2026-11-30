@@ -6825,7 +6825,28 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<int?>("MotionSnoozePrivacyTimeout")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("MotionZonesPirSensitivity1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MotionZonesPirSensitivity2")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MotionZonesPirSensitivity3")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MotionZonesPirZoneMask")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("NightMode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PirSensitivity1")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PirSensitivity2")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("PirSensitivity3")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("PowerMode")

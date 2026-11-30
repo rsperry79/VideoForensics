@@ -508,7 +508,14 @@ namespace VideoForensics.Providers.Ring.Services
                 StreamProfile = RingDeviceSettingsParser.Text(f, notes, "stream_profile"),
                 StreamSetting = RingDeviceSettingsParser.Int(f, notes, "stream_setting"),
                 VoicePowered = RingDeviceSettingsParser.Int(f, notes, "voice_volume_powered"),
-                Lite24x7FrequencySecsPowered = RingDeviceSettingsParser.Int(f, notes, "lite_24x7", "frequency_secs_powered")
+                Lite24x7FrequencySecsPowered = RingDeviceSettingsParser.Int(f, notes, "lite_24x7", "frequency_secs_powered"),
+                PirSensitivity1 = RingDeviceSettingsParser.Int(f, notes, "pir_settings", "sensitivity1"),
+                PirSensitivity2 = RingDeviceSettingsParser.Int(f, notes, "pir_settings", "sensitivity2"),
+                PirSensitivity3 = RingDeviceSettingsParser.Int(f, notes, "pir_settings", "sensitivity3"),
+                MotionZonesPirSensitivity1 = RingDeviceSettingsParser.Int(f, notes, "motion_zones", "pir_settings", "sensitivity1"),
+                MotionZonesPirSensitivity2 = RingDeviceSettingsParser.Int(f, notes, "motion_zones", "pir_settings", "sensitivity2"),
+                MotionZonesPirSensitivity3 = RingDeviceSettingsParser.Int(f, notes, "motion_zones", "pir_settings", "sensitivity3"),
+                MotionZonesPirZoneMask = RingDeviceSettingsParser.Int(f, notes, "motion_zones", "pir_settings", "zone_mask")
             };
 
             var listValues = new List<RingDeviceSettingListValue>();

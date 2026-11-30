@@ -78,6 +78,27 @@ namespace VideoForensics.Data.Common.Entities
         /// <summary>Ring settings.voice_volume_powered.</summary>
         public int? VoicePowered { get; set; }
 
+        /// <summary>Ring settings.pir_settings.sensitivity1.</summary>
+        public int? PirSensitivity1 { get; set; }
+
+        /// <summary>Ring settings.pir_settings.sensitivity2.</summary>
+        public int? PirSensitivity2 { get; set; }
+
+        /// <summary>Ring settings.pir_settings.sensitivity3.</summary>
+        public int? PirSensitivity3 { get; set; }
+
+        /// <summary>Ring settings.motion_zones.pir_settings.sensitivity1.</summary>
+        public int? MotionZonesPirSensitivity1 { get; set; }
+
+        /// <summary>Ring settings.motion_zones.pir_settings.sensitivity2.</summary>
+        public int? MotionZonesPirSensitivity2 { get; set; }
+
+        /// <summary>Ring settings.motion_zones.pir_settings.sensitivity3.</summary>
+        public int? MotionZonesPirSensitivity3 { get; set; }
+
+        /// <summary>Ring settings.motion_zones.pir_settings.zone_mask.</summary>
+        public int? MotionZonesPirZoneMask { get; set; }
+
         /// <summary>Ring settings.lite_24x7.frequency_secs_powered.</summary>
         public int? Lite24x7FrequencySecsPowered { get; set; }
 

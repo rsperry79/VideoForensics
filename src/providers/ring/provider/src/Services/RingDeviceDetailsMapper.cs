@@ -489,6 +489,11 @@ namespace VideoForensics.Providers.Ring.Services
                 fields["hybrid_motion_zones"] = JsonSerializer.SerializeToElement(hybrid);
             }
 
+            if (settings?.PirSettings?.AdditionalFields is { Count: > 0 } pir)
+            {
+                fields["pir_settings"] = JsonSerializer.SerializeToElement(pir);
+            }
+
             if (settings?.LightSettings?.AdditionalFields is { Count: > 0 } light)
             {
                 fields["light_settings"] = JsonSerializer.SerializeToElement(light);
