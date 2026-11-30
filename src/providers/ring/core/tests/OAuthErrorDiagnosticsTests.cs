@@ -47,8 +47,10 @@ namespace VideoForensics.Providers.Ring.Core.Tests
             {
                 var http = new HttpUtility(messageHandler: new FixedResponseHandler(response));
 
-                _ = await Assert.ThrowsAsync<AuthenticationFailedException>(() =>
+                AuthenticationFailedException ex = await Assert.ThrowsAsync<AuthenticationFailedException>(() =>
                     http.OAuthPost(new Uri("https://oauth.ring.com/oauth/token"), new Dictionary<string, string>(), new NameValueCollection()));
+                Assert.Contains("server=cloudflare", ex.Message, StringComparison.Ordinal);
+                Assert.Contains("cf-ray=abc123-IAD", ex.Message, StringComparison.Ordinal);
             }
             finally
             {
