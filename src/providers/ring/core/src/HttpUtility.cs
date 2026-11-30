@@ -518,7 +518,9 @@ namespace VideoForensics.Providers.Ring
                 default:
                     if (!response.IsSuccessStatusCode)
                     {
-                        ApiRawLogger.LogEvent("Auth", $"Authentication failed (HTTP {(int)response.StatusCode})");
+                        // Why: status and response headers only, never the body. A successful body carries tokens,
+                        // and headers (server, cf-ray) show whether Ring's edge or the API rejected the request.
+                        ApiRawLogger.LogEvent("Auth", $"Authentication failed (HTTP {(int)response.StatusCode}) {OAuthErrorDiagnostics.DescribeHeaders(response)}");
                         throw new Exceptions.AuthenticationFailedException($"Ring API returned HTTP {(int)response.StatusCode} ({response.StatusCode}): {responseText}");
                     }
 
