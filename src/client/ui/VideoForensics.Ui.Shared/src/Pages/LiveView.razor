@@ -376,7 +376,7 @@ else
         @if (_liveSessions.ContainsKey(id) && !_startingDevices.Contains(id))
         {
             <div class="live-view-container">
-                <MediaPlayer Live="true" ElementId="@PlayerIdFor(id)" Class="live-view-video" Autoplay="true" Muted="true" Controls="MediaPlayerControls.None" Fit="MediaFitMode.Cover" />
+                <MediaPlayer Live="true" ElementId="@PlayerIdFor(id)" Class="live-view-video" Autoplay="true" Muted="true" Controls="MediaPlayerControls.None" Fit="MediaFitMode.Contain" />
             </div>
         }
         else if (_stills.TryGetValue(id, out string? url) && !string.IsNullOrEmpty(url))
@@ -985,16 +985,16 @@ else
 }
 
 .live-view-primary-slot {
-    flex: 1 1 50%;
+    flex: 1 1 auto;
     min-height: 0;
     display: flex;
 }
 
 .live-view-secondary-row {
-    flex: 1 1 50%;
+    flex: 0 0 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 0.75rem;
 }
 
@@ -1003,7 +1003,7 @@ else
     background-color: #111;
     border-radius: 12px;
     overflow: hidden;
-    padding: 0.5rem;
+    padding: 0.35rem;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -1018,7 +1018,7 @@ else
 }
 
 .live-view-empty {
-    min-height: 180px;
+    min-height: 2.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1081,5 +1081,38 @@ div.live-view-container > div.media-player {
 
 .live-view-menu-item:disabled {
     color: #777;
+}
+/* Each live picture keeps the camera's 16:9 frame and is letterboxed inside its box, so nothing is cropped. */
+.live-view-primary-slot .live-view-tile {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.live-view-primary-slot .live-view-container {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 16 / 9;
+    max-width: 100%;
+    align-self: center;
+}
+
+.live-view-secondary-row .live-view-tile {
+    height: auto;
+}
+
+.live-view-secondary-row .live-view-container {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.live-view-primary-slot .live-view-video,
+.live-view-secondary-row .live-view-video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 </style>
