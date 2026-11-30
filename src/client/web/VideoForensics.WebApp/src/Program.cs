@@ -317,10 +317,11 @@ builder.Logging.AddVideoForensicsLogging(string.Empty, LogLevel.Trace, enableEve
 // Browser time zone for displaying stored UTC times in the user's zone (see UserTimeZoneHost).
 builder.Services.AddBlazorLocalTimeService();
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents(options => options.DetailedErrors = builder.Environment.IsDevelopment());
-// The live still grab sends a JPEG of a full frame (about 1 MB as base64) back to the server over the circuit.
-// Blazor's default receive limit is 32 KB, which closes the circuit on the grab. 4 MB covers a 4K frame.
-builder.Services.AddSignalR(options => options.MaximumReceiveMessageSize = 4 * 1024 * 1024);
+    .AddInteractiveServerComponents(options => options.DetailedErrors = builder.Environment.IsDevelopment())
+    .ConfigureCircuitHubLimit();
+// The circuit hub's receive limit is set in CircuitHubLimits; the live hubs keep the default limit.
+
+
 
 builder.Services.AddHttpContextAccessor();
 
