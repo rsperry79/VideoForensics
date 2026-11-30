@@ -524,7 +524,9 @@ namespace VideoForensics.Providers.Ring.Services
                 g.Sheila == null ? null : CopyRow(g.Sheila, deviceId),
                 g.Hybrid == null ? null : CopyRow(g.Hybrid, deviceId),
                 g.Light == null ? null : CopyRow(g.Light, deviceId),
-                g.Chime == null ? null : CopyRow(g.Chime, deviceId));
+                g.Chime == null ? null : CopyRow(g.Chime, deviceId),
+                g.Stickup == null ? null : CopyRow(g.Stickup, deviceId),
+                g.ListValues?.Select(r => CopyRow(r, deviceId)).ToList());
         }
 
         /// <summary>Copies a parsed template onto a fresh row with its own Id and the device id, so repeated builds never share an instance.</summary>

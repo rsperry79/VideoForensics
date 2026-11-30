@@ -137,6 +137,28 @@ namespace VideoForensics.Data.Database.Configurations
         }
     }
 
+    /// <summary>Fluent API configuration for RingDeviceStickupSettings. One row per device (unique DeviceId), deleted with the device.</summary>
+    public class RingDeviceStickupSettingsConfiguration : IEntityTypeConfiguration<RingDeviceStickupSettings>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceStickupSettings> builder)
+        {
+            _ = builder.HasKey(s => s.Id);
+            _ = builder.HasIndex(s => s.DeviceId).IsUnique();
+            _ = builder.HasOne<Device>().WithOne().HasForeignKey<RingDeviceStickupSettings>(s => s.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
+    /// <summary>Fluent API configuration for RingDeviceSettingListValue. Rows are keyed by device and replaced per sync, deleted with the device.</summary>
+    public class RingDeviceSettingListValueConfiguration : IEntityTypeConfiguration<RingDeviceSettingListValue>
+    {
+        public void Configure(EntityTypeBuilder<RingDeviceSettingListValue> builder)
+        {
+            _ = builder.HasKey(p => p.Id);
+            _ = builder.HasIndex(p => p.DeviceId);
+            _ = builder.HasOne<Device>().WithMany().HasForeignKey(p => p.DeviceId).OnDelete(DeleteBehavior.Cascade);
+        }
+    }
+
     /// <summary>Fluent API configuration for RingDeviceEventSettings. One row per device (unique DeviceId), deleted with the device.</summary>
     public class RingDeviceEventSettingsConfiguration : IEntityTypeConfiguration<RingDeviceEventSettings>
     {

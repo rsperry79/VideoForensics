@@ -24,6 +24,9 @@ namespace VideoForensics.Data.Common.Entities
         /// <summary>Ring floodlight_settings.priority.</summary>
         public int? Priority { get; set; }
 
+        /// <summary>Ring floodlight_settings.always_on_duration_secs.</summary>
+        public int? AlwaysOnDurationSecs { get; set; }
+
         /// <summary>Ring floodlight_settings.scheduled_end_time, as Ring sends it.</summary>
         public string? ScheduledEndTime { get; set; }
 

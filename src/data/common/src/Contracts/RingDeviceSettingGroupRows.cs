@@ -31,5 +31,7 @@ namespace VideoForensics.Data.Common.Contracts
         RingDeviceSheilaSettings? Sheila = null,
         RingDeviceHybridMotionSettings? Hybrid = null,
         RingDeviceLightSettings? Light = null,
-        RingDeviceChimeSettings? Chime = null);
+        RingDeviceChimeSettings? Chime = null,
+        RingDeviceStickupSettings? Stickup = null,
+        IReadOnlyList<RingDeviceSettingListValue>? ListValues = null);
 }

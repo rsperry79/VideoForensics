@@ -366,6 +366,7 @@ namespace VideoForensics.Providers.Ring.Services
                 Duration = RingDeviceSettingsParser.Int(f, notes, "floodlight_settings", "duration"),
                 EnableRelay = RingDeviceSettingsParser.Bool(f, notes, "floodlight_settings", "enable_relay"),
                 Priority = RingDeviceSettingsParser.Int(f, notes, "floodlight_settings", "priority"),
+                AlwaysOnDurationSecs = RingDeviceSettingsParser.Int(f, notes, "floodlight_settings", "always_on_duration_secs"),
                 ScheduledEndTime = RingDeviceSettingsParser.Text(f, notes, "floodlight_settings", "scheduled_end_time"),
                 ScheduledStartTime = RingDeviceSettingsParser.Text(f, notes, "floodlight_settings", "scheduled_start_time")
             };
@@ -482,7 +483,39 @@ namespace VideoForensics.Providers.Ring.Services
                 TipAudioUserId = RingDeviceSettingsParser.Text(f, notes, "tip_audio_user_id")
             };
 
-            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid, light, chime);
+            var stickup = new RingDeviceStickupSettings
+            {
+                ActiveMotionFilter = RingDeviceSettingsParser.Text(f, notes, "active_motion_filter"),
+                DataCollectionEnabled = RingDeviceSettingsParser.Bool(f, notes, "data_collection_enabled"),
+                DevicePlacementInfo = RingDeviceSettingsParser.Text(f, notes, "device_placement_info"),
+                EnableAudio = RingDeviceSettingsParser.Bool(f, notes, "enable_audio"),
+                EnableIr = RingDeviceSettingsParser.Int(f, notes, "enable_ir"),
+                EnableIrLed = RingDeviceSettingsParser.Bool(f, notes, "enable_ir_led"),
+                EnablePirValidation = RingDeviceSettingsParser.Bool(f, notes, "enable_pir_validation"),
+                EnableRlmd = RingDeviceSettingsParser.Bool(f, notes, "enable_rlmd"),
+                IrLedBrightness = RingDeviceSettingsParser.Int(f, notes, "ir_led_brightness"),
+                LumaLightThreshold = RingDeviceSettingsParser.Int(f, notes, "luma_light_threshold"),
+                LumaNightThreshold = RingDeviceSettingsParser.Int(f, notes, "luma_night_threshold"),
+                MaxResolutionMode = RingDeviceSettingsParser.Int(f, notes, "max_resolution_mode"),
+                MaxResolutionModeEligible = RingDeviceSettingsParser.Bool(f, notes, "max_resolution_mode_eligible"),
+                MicVolume = RingDeviceSettingsParser.Int(f, notes, "mic_volume"),
+                MotionSnoozePrivacyTimeout = RingDeviceSettingsParser.Int(f, notes, "motion_snooze_privacy_timeout"),
+                NightMode = RingDeviceSettingsParser.Bool(f, notes, "night_mode"),
+                PowerMode = RingDeviceSettingsParser.Text(f, notes, "power_mode"),
+                PrerollEnabled = RingDeviceSettingsParser.Bool(f, notes, "preroll_enabled"),
+                RlmdDistance = RingDeviceSettingsParser.Int(f, notes, "rlmd_distance"),
+                Sensitivity = RingDeviceSettingsParser.Int(f, notes, "sensitivity"),
+                StreamProfile = RingDeviceSettingsParser.Text(f, notes, "stream_profile"),
+                StreamSetting = RingDeviceSettingsParser.Int(f, notes, "stream_setting"),
+                VoicePowered = RingDeviceSettingsParser.Int(f, notes, "voice_volume_powered"),
+                Lite24x7FrequencySecsPowered = RingDeviceSettingsParser.Int(f, notes, "lite_24x7", "frequency_secs_powered")
+            };
+
+            var listValues = new List<RingDeviceSettingListValue>();
+            ParseList(f, notes, listValues, "advanced_motion_recording_types");
+            ParseList(f, notes, listValues, "pir_motion_zones");
+
+            return new RingDeviceSettingGroupRows(advancedMotion, backend, clientDevice, cv, general, misc, motion, snapshot, stream, video, vod, snooze, versions, values, eventSettings, floodlight, ptz, radar, roaming, network, sheila, hybrid, light, chime, stickup, listValues);
         }
 
         private static List<RingDeviceMotionSnoozeProfile> ParseSnooze(IReadOnlyDictionary<string, JsonElement> f, List<string> notes)
@@ -501,6 +534,28 @@ namespace VideoForensics.Providers.Ring.Services
             }
 
             return rows;
+        }
+
+        /// <summary>Reads one settings array into one row per element. An absent or null array yields no rows, so the stored rows clear.</summary>
+        private static void ParseList(IReadOnlyDictionary<string, JsonElement> f, List<string> notes, List<RingDeviceSettingListValue> rows, string key)
+        {
+            if (ArrayAt(f, notes, new[] { key }) is not { } items)
+            {
+                return;
+            }
+
+            int position = 0;
+            foreach (JsonElement item in items.EnumerateArray())
+            {
+                string? text = item.ValueKind switch
+                {
+                    JsonValueKind.Null => null,
+                    JsonValueKind.String => item.GetString(),
+                    _ => item.GetRawText(),
+                };
+                rows.Add(new RingDeviceSettingListValue { Key = key, Position = position, Value = text });
+                position++;
+            }
         }
 
         /// <summary>Reads cv_settings.threshold_overrides.package_delivery.versions: one version row per entry and one value row per number in its values.</summary>
