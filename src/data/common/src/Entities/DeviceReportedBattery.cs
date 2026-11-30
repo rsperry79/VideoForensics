@@ -18,6 +18,9 @@ namespace VideoForensics.Data.Common.Entities
         /// <summary>Ring battery entry battery_id.</summary>
         public string? BatteryId { get; set; }
 
+        /// <summary>Ring battery entry battery_charge_fault (text as Ring sends it; null in every sample so far).</summary>
+        public string? ChargeFault { get; set; }
+
         /// <summary>Ring battery entry battery_percentage.</summary>
         public int? Percentage { get; set; }
 

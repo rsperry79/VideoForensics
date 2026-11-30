@@ -1612,6 +1612,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<decimal?>("BatteryTempCelsius")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("ChargeFault")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool?>("Charging")
                         .HasColumnType("INTEGER");
 
@@ -5582,6 +5585,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<int?>("AcPower")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("ActiveBattery")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("AlertBattery")
                         .HasColumnType("TEXT");
 
@@ -5591,6 +5597,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("AlertPrivacyCoverEnabled")
                         .HasColumnType("INTEGER");
 
+                    b.Property<double?>("AlertRssi")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("AlertSidewalkConnection")
                         .HasColumnType("TEXT");
 
@@ -5599,6 +5608,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
 
                     b.Property<string>("BatteryHatchOpen")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("BatteryLevel")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int?>("BatteryPercentage")
                         .HasColumnType("INTEGER");
@@ -5625,6 +5637,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<string>("BatteryVoltageCategory")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool?>("CameraLocationIndoor")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Channel")
                         .HasColumnType("TEXT");
@@ -5654,6 +5669,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("ExternalConnection")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("FacingWindow")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal?>("FastPingHop1Score")
                         .HasColumnType("TEXT");
 
@@ -5681,6 +5699,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<bool?>("NightModeOn")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("NightModeStatus")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("OtaStatus")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
@@ -5698,8 +5719,17 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                     b.Property<string>("PrefRunMode")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool?>("PrivacyCoverEnabled")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool?>("PtzConnected")
                         .HasColumnType("INTEGER");
+
+                    b.Property<bool?>("RingCamLightInstalled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RingCamSetupFlow")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool?>("RssConnected")
                         .HasColumnType("INTEGER");
@@ -5708,12 +5738,24 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("RssiRiskLevel")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("RunMode")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("SecondBatteryPercentage")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("SecondBatteryPercentageCategory")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT");
+
+                    b.Property<double?>("SecondBatteryTempRaw")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("SecondBatteryVoltage")
+                        .HasColumnType("REAL");
 
                     b.Property<string>("SecondBatteryVoltageCategory")
                         .HasMaxLength(64)

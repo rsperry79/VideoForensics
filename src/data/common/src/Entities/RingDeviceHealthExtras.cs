@@ -9,6 +9,45 @@ namespace VideoForensics.Data.Common.Entities
         public Guid Id { get; set; }
         public Guid DeviceId { get; set; }
 
+        /// <summary>Ring health.active_battery (stickup cams).</summary>
+        public int? ActiveBattery { get; set; }
+
+        /// <summary>Ring health.battery_level (stickup cams).</summary>
+        public int? BatteryLevel { get; set; }
+
+        /// <summary>Ring health.privacy_cover_enabled (stickup cams).</summary>
+        public bool? PrivacyCoverEnabled { get; set; }
+
+        /// <summary>Ring health.rssi_risk_level (stickup cams).</summary>
+        public string? RssiRiskLevel { get; set; }
+
+        /// <summary>Ring health.second_battery_percentage (stickup cams).</summary>
+        public int? SecondBatteryPercentage { get; set; }
+
+        /// <summary>Ring health.second_battery_temp, raw as Ring sends it (deci-kelvin; not converted).</summary>
+        public double? SecondBatteryTempRaw { get; set; }
+
+        /// <summary>Ring health.second_battery_voltage (stickup cams).</summary>
+        public double? SecondBatteryVoltage { get; set; }
+
+        /// <summary>Ring camera_location_indoor (stickup cams).</summary>
+        public bool? CameraLocationIndoor { get; set; }
+
+        /// <summary>Ring facing_window (stickup cams).</summary>
+        public string? FacingWindow { get; set; }
+
+        /// <summary>Ring night_mode_status (stickup cams).</summary>
+        public string? NightModeStatus { get; set; }
+
+        /// <summary>Ring ring_cam_light_installed (stickup cams).</summary>
+        public bool? RingCamLightInstalled { get; set; }
+
+        /// <summary>Ring ring_cam_setup_flow (stickup cams).</summary>
+        public string? RingCamSetupFlow { get; set; }
+
+        /// <summary>Ring chime alerts.rssi.</summary>
+        public double? AlertRssi { get; set; }
+
         /// <summary>Ring alerts.battery (stickup cams).</summary>
         public string? AlertBattery { get; set; }
 

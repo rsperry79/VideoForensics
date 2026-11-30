@@ -727,7 +727,7 @@ namespace VideoForensics.Providers.Ring.Services
             RingTopLevelFields top = TopOf(s, notes);
             DeviceDetailFields fields = ToDeviceFields(s, top, notes);
             (int? ledSeconds, bool? ledOn) = LedState(s.LedStatus, notes);
-            RingReportedHealth? health = RingDeviceHealthParser.WithAlerts(RingDeviceHealthParser.Parse(s.Health), RingDeviceHealthParser.StickupAlertFields(s.Alerts), notes);
+            RingReportedHealth? health = RingDeviceHealthParser.WithStatus(RingDeviceHealthParser.WithAlerts(RingDeviceHealthParser.Parse(s.Health), RingDeviceHealthParser.StickupAlertFields(s.Alerts), notes), RingDeviceHealthParser.StickupStatusFields(s), notes);
             notes.AddRange(health?.Unstored ?? []);
             RingNetworkGroups groups = RingDeviceNetworkParser.Parse(s.Settings?.AdditionalFields);
             notes.AddRange(groups.Unstored);
@@ -766,7 +766,7 @@ namespace VideoForensics.Providers.Ring.Services
             var notes = new List<string>();
             RingTopLevelFields top = TopOf(c, notes);
             DeviceDetailFields fields = ToDeviceFields(c, top, notes);
-            RingReportedHealth? health = RingDeviceHealthParser.Parse(c.Health);
+            RingReportedHealth? health = RingDeviceHealthParser.WithStatus(RingDeviceHealthParser.WithAlerts(RingDeviceHealthParser.Parse(c.Health), RingDeviceHealthParser.ChimeAlertFields(c.Alerts), notes), RingDeviceHealthParser.ChimeStatusFields(c), notes);
             notes.AddRange(health?.Unstored ?? []);
             RingSettingsGroups settings = RingDeviceSettingsParser.Parse(c.Settings != null, c.Settings?.AdditionalFields, c.CreatedAt);
             notes.AddRange(settings.Unstored);

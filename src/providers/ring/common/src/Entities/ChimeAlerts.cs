@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace VideoForensics.Providers.Ring.Entities
@@ -11,5 +13,9 @@ namespace VideoForensics.Providers.Ring.Entities
         [JsonPropertyName("ota_status")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? OtaStatus { get; set; }
+
+        /// <summary>Alert keys this object does not name (rssi), kept for the health parser.</summary>
+        [JsonExtensionData]
+        public Dictionary<string, JsonElement>? AdditionalFields { get; set; }
     }
 }
