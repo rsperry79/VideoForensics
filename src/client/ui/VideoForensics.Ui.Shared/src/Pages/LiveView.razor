@@ -376,7 +376,7 @@ else
         @if (_liveSessions.ContainsKey(id) && !_startingDevices.Contains(id))
         {
             <div class="live-view-container">
-                <MediaPlayer Live="true" ElementId="@PlayerIdFor(id)" Class="live-view-video" Autoplay="true" Muted="true" Controls="MediaPlayerControls.None" Fit="MediaFitMode.Cover" />
+                <MediaPlayer Live="true" ElementId="@PlayerIdFor(id)" Class="live-view-video" Autoplay="true" Muted="true" Controls="MediaPlayerControls.None" Fit="MediaFitMode.Contain" />
             </div>
         }
         else if (_stills.TryGetValue(id, out string? url) && !string.IsNullOrEmpty(url))
@@ -1045,7 +1045,7 @@ div.live-view-container > div.media-player {
 .live-view-video {
     max-width: 100%;
     max-height: 100%;
-    object-fit: cover;
+    object-fit: contain;
 }
 /* The video menu covers the page; a click on the scrim behind it closes it. */
 .live-view-menu-scrim {
