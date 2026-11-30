@@ -445,24 +445,13 @@ namespace VideoForensics.Client.Core.Tools
                 IsSustained = false
             };
 
-            session = await sessionRepository.UpsertSessionAsync(session, ct);
-            _logger.LogDebug("Persisted live view session {SessionId} in Starting state for device {DeviceName}", session.Id, device.Name);
-            await PublishSessionChangedSafelyAsync(session, ct);
-
-            // Start the telemetry sampler before storing the handle, so every handle in the map has a live consumer
-            TelemetryPipeline? telemetry = connection != null
-                ? StartTelemetryPipeline(connection, session.Id, deviceId)
-                : null;
-
-            // Store the connection handle in memory
-            slot.Commit(session.Id, new ActiveLiveViewHandle(connection, telemetry));
-
             // Subscribe to connection state changes: Starting → Active on successful connect.
             // The callback fires long after this scope is disposed, so it opens its own scope per event.
             connection?.OnConnectionStateChange += async (state) =>
                 {
                     try
                     {
+                        _logger.LogDebug("Live view session {SessionId} connection state {State}", session.Id, state);
                         using IServiceScope callbackScope = _scopeFactory.CreateScope();
                         ILiveViewSessionRepository callbackRepository = callbackScope.ServiceProvider.GetRequiredService<ILiveViewSessionRepository>();
 
@@ -491,6 +480,17 @@ namespace VideoForensics.Client.Core.Tools
                         _logger.LogError("Error handling connection state change for session {SessionId}: {Message} ({ErrorType})", session.Id, ex.Message, ex.GetType().Name);
                     }
                 };
+            session = await sessionRepository.UpsertSessionAsync(session, ct);
+            _logger.LogDebug("Persisted live view session {SessionId} in Starting state for device {DeviceName}", session.Id, device.Name);
+            await PublishSessionChangedSafelyAsync(session, ct);
+
+            // Start the telemetry sampler before storing the handle, so every handle in the map has a live consumer
+            TelemetryPipeline? telemetry = connection != null
+                ? StartTelemetryPipeline(connection, session.Id, deviceId)
+                : null;
+
+            // Store the connection handle in memory
+            slot.Commit(session.Id, new ActiveLiveViewHandle(connection, telemetry));
 
             return session;
         }

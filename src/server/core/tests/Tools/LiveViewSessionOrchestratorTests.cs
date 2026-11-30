@@ -298,6 +298,61 @@ namespace VideoForensics.Client.Core.Tests.Tools
         }
 
         [Fact]
+        public async Task StartAsync_ConnectedDuringPersist_TransitionsSessionToActive()
+        {
+            // Arrange
+            var deviceId = Guid.NewGuid();
+            var device = new Device
+            {
+                Id = deviceId,
+                ProviderDeviceId = "ring-device-123",
+                LocationId = Guid.NewGuid(),
+                Name = "Test Camera",
+                Type = "camera"
+            };
+
+            var mockConnection = new Mock<ILiveViewConnection>();
+            var mockProvider = new Mock<ILiveViewCapableProvider>();
+            _ = mockProvider.Setup(p => p.StartLiveViewAsync(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(mockConnection.Object);
+
+            _ = _deviceRepositoryMock.Setup(r => r.GetAsync(deviceId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(device);
+            _ = _sessionRepositoryMock.Setup(r => r.GetActiveForDeviceAsync(deviceId, It.IsAny<CancellationToken>()))
+                .ReturnsAsync((LiveViewSession?)null);
+            _ = _budgetGuardMock.Setup(b => b.TryConsumeAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(true);
+
+            // The peer connects while the Starting row is still being written. The state event has no replay,
+            // so a handler attached only after the write would miss it. Raise once; the handler's own upsert must not re-raise.
+            int upserts = 0;
+            _ = _sessionRepositoryMock.Setup(r => r.UpsertSessionAsync(It.IsAny<LiveViewSession>(), It.IsAny<CancellationToken>()))
+                .Returns((LiveViewSession s, CancellationToken _) =>
+                {
+                    upserts++;
+                    if (upserts == 1)
+                    {
+                        mockConnection.Raise(c => c.OnConnectionStateChange += null, LiveViewConnectionStateDto.Connected);
+                    }
+
+                    return Task.FromResult(s);
+                });
+
+            var spMock = new Mock<IServiceProvider>();
+            LiveViewProviderWiring.Register(spMock, mockProvider);
+
+            LiveViewSessionOrchestrator orchestrator = CreateOrchestrator(spMock);
+
+            // Act
+            _ = await orchestrator.StartAsync(deviceId, LiveViewTriggerReason.Manual, Guid.NewGuid(), CancellationToken.None);
+
+            // Assert
+            _sessionRepositoryMock.Verify(
+                r => r.UpsertSessionAsync(It.Is<LiveViewSession>(s => s.State == LiveViewSessionState.Active), It.IsAny<CancellationToken>()),
+                Times.AtLeastOnce);
+        }
+
+        [Fact]
         public async Task StartAsync_ExistingActiveSession_ReturnsExistingWithoutStartingSecondConnection()
         {
             // Arrange
