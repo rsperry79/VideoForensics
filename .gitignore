@@ -235,3 +235,4 @@ src/client/web/VideoForensics.WebApp/src/syncfusion-license.key
 /.agents/
 /.codex/
 /AGENTS.md
+.aidevtools/user.json
