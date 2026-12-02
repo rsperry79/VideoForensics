@@ -35,6 +35,9 @@ namespace VideoForensics.Data.Database.Configurations
             _ = builder.HasKey(z => z.Id);
             _ = builder.Property(z => z.ZoneKey).IsRequired().HasMaxLength(32);
             _ = builder.Property(z => z.Name).HasMaxLength(256);
+            // Why: the AddAdvancedMotionZoneSource migration sets this column's database default to "advanced",
+            // so the model declares the same default or EnsureCreated and migrations produce different schemas.
+            _ = builder.Property(z => z.Source).HasDefaultValue("advanced");
             _ = builder.HasIndex(z => z.DeviceId);
             _ = builder.HasMany(z => z.Vertices).WithOne().HasForeignKey(v => v.DeviceAdvancedMotionZoneId).OnDelete(DeleteBehavior.Cascade);
         }
@@ -59,6 +62,9 @@ namespace VideoForensics.Data.Database.Configurations
             _ = builder.Property(z => z.Source).IsRequired().HasMaxLength(16);
             _ = builder.Property(z => z.ZoneId).HasMaxLength(64);
             _ = builder.Property(z => z.Name).HasMaxLength(256);
+            // Why: the AddAdvancedMotionZoneSource migration sets this column's database default to "advanced",
+            // so the model declares the same default or EnsureCreated and migrations produce different schemas.
+            _ = builder.Property(z => z.Source).HasDefaultValue("advanced");
             _ = builder.Property(z => z.Style).HasMaxLength(64);
             _ = builder.HasIndex(z => z.DeviceId);
             _ = builder.HasMany(z => z.DetectionTypes).WithOne().HasForeignKey(t => t.DeviceZoneId).OnDelete(DeleteBehavior.Cascade);

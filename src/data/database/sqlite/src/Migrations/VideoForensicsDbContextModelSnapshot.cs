@@ -822,7 +822,9 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
 
                     b.Property<string>("Source")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("advanced");
 
                     b.Property<int?>("State")
                         .HasColumnType("INTEGER");
@@ -1783,8 +1785,10 @@ namespace VideoForensics.Data.Database.Sqlite.Migrations
 
                     b.Property<string>("Source")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(16)
-                        .HasColumnType("TEXT");
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("advanced");
 
                     b.Property<int?>("State")
                         .HasColumnType("INTEGER");
